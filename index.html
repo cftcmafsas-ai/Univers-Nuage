@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071225">
-<meta name="description" content="UNIVERS NUAGE — interface de communication et de consultation reliée à Mon Univers.">
+<meta name="description" content="UNIVERS NUAGE — espace de communication, fichiers et albums.">
 <title>UNIVERS NUAGE — Mon Univers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +23,39 @@
 .toast{position:fixed;left:50%;bottom:22px;z-index:100;transform:translate(-50%,15px);opacity:0;pointer-events:none;padding:11px 16px;border:1px solid var(--gold-line);border-radius:12px;background:#08182c;color:var(--gold-hi);font-size:11px;box-shadow:0 12px 35px #0008;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.mobile-overlay{display:none}
 @media(max-width:900px){.workspace{grid-template-columns:205px minmax(0,1fr)}.left-rail{padding-inline:10px}.grid2,.message-grid{grid-template-columns:1fr}.right-rail{display:none}}
 @media(max-width:680px){.topbar{height:76px;padding:9px 13px;gap:10px}.brand img{width:48px;height:48px}.brand-copy strong{font-size:13px}.brand-copy small{font-size:8px}.connection{display:none}.mobile-menu{display:grid;place-items:center}.workspace{display:block;min-height:calc(100vh - 76px)}.left-rail{position:fixed;z-index:55;top:76px;bottom:0;left:0;width:min(280px,86vw);height:auto;transform:translateX(-105%);transition:transform .24s;background:#061326;box-shadow:15px 0 45px #0008}.left-rail.open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;z-index:50;inset:76px 0 0;background:#0008}.main{padding:25px 14px 65px}.panel{padding:15px;border-radius:16px}.compose-top{grid-template-columns:1fr}.email-fields,.settings-grid{grid-template-columns:1fr}.email-fields .wide{grid-column:auto}.folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.folder-card{min-height:145px}.folder-name{font-size:11px}.folder-avatar{width:30px;height:30px;top:11px;left:11px}.phone-number{font-size:19px}}
+
+/* Navigation en retrait et panneau de gestion repris de l'interface UNIVERS */
+.left-rail{margin:14px 0 14px 14px;height:calc(100vh - 122px);top:108px;border:1px solid rgba(201,163,91,.38);border-radius:20px;box-shadow:inset 7px 0 18px rgba(0,0,0,.36),inset -1px 0 0 rgba(240,215,160,.08),0 12px 30px rgba(0,0,0,.18);background:linear-gradient(180deg,rgba(3,10,21,.94),rgba(8,24,42,.88))}
+.workspace{grid-template-columns:248px minmax(0,1fr)}
+.rail-bottom{color:#d8b56b;text-align:center;letter-spacing:.18em;font:600 9px Cinzel,serif}
+.central-mark{font-size:20px;color:#e5c986;text-shadow:0 0 13px rgba(229,201,134,.6)}
+.pilot-edge{position:fixed;z-index:35;right:0;top:94px;bottom:0;width:13px;border-left:3px solid #d8b56b;background:linear-gradient(180deg,rgba(240,217,155,.22),rgba(216,181,107,.08));box-shadow:0 0 19px rgba(216,181,107,.32);transition:width .28s ease}
+.pilot-edge:hover,.pilot-edge:focus-within{width:340px}
+.pilot{position:absolute;inset:0 0 0 auto;width:337px;padding:23px 20px;background:linear-gradient(180deg,rgba(12,31,51,.98),rgba(7,22,39,.99));border-left:1px solid rgba(216,181,107,.45);box-shadow:-14px 0 38px rgba(0,0,0,.32);overflow-y:auto;transform:translateX(100%);transition:transform .28s;pointer-events:none}
+.pilot-edge:hover .pilot,.pilot-edge:focus-within .pilot{transform:translateX(0);pointer-events:auto}
+.pilot-head{display:flex;justify-content:space-between;color:#f0d99b;font:600 15px Cinzel,serif;margin-bottom:17px}
+.central-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(81,216,233,.34);border-radius:30px;background:rgba(25,70,83,.36);font-size:10px;color:#c8e8ed;margin-bottom:16px}
+.pulse{width:7px;height:7px;border-radius:50%;background:#51d8e9;box-shadow:0 0 9px #51d8e9}
+.group-title{font-size:10px;letter-spacing:.13em;color:#b7c5d1;margin:17px 0 8px;text-transform:uppercase}
+.app-list{display:flex;flex-direction:column;gap:7px}
+.panel-item{min-height:39px;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(150,174,197,.25);border-radius:8px;background:rgba(29,51,72,.66);color:#edf1f4;font-size:11px;text-decoration:none}
+.panel-item:hover{border-color:#51d8e9;background:rgba(38,72,91,.82)}
+.qicon{width:22px;text-align:center;font-size:17px;color:#f0d99b}
+.switch-button{display:block;width:100%;margin-top:20px;padding:12px 9px;border:1px solid #d8b56b;border-radius:9px;color:#f0d99b;background:rgba(42,53,60,.35);font:600 12px Cinzel,serif;cursor:pointer}
+.folder-open-panel{margin:0 0 18px}
+.folder-open-panel[hidden]{display:none}
+.folder-items,.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.folder-item,.album-card{padding:14px;border:1px solid rgba(206,171,108,.4);border-radius:13px;background:linear-gradient(145deg,rgba(22,42,63,.8),rgba(3,10,21,.9));color:#f0d99b;text-align:left;min-height:86px}
+.folder-item small,.album-card small{display:block;color:#9aabc0;margin-top:7px;font-size:10px}
+.folder-avatar{font-size:0!important;overflow:visible}
+.folder-avatar:before{content:"";width:25px;height:25px;display:block;background:radial-gradient(circle at 35% 25%,#fff0c2,#c99a45 38%,#68451d 72%,#151c25);clip-path:polygon(50% 0,64% 24%,92% 18%,78% 45%,100% 62%,68% 66%,50% 100%,32% 66%,0 62%,22% 45%,8% 18%,36% 24%);filter:drop-shadow(0 3px 4px #000);animation:egyptianBreath 4.5s ease-in-out infinite}
+.folder-card:nth-child(3n+2) .folder-avatar:before{clip-path:polygon(50% 0,58% 24%,75% 8%,69% 37%,96% 24%,78% 52%,100% 65%,67% 67%,50% 100%,33% 67%,0 65%,22% 52%,4% 24%,31% 37%,25% 8%,42% 24%)}
+.folder-card:nth-child(3n) .folder-avatar:before{clip-path:polygon(50% 0,61% 29%,91% 19%,73% 48%,89% 78%,58% 70%,50% 100%,42% 70%,11% 78%,27% 48%,9% 19%,39% 29%)}
+@keyframes egyptianBreath{0%,100%{transform:rotateY(-8deg) rotateX(5deg) scale(.96)}50%{transform:rotateY(12deg) rotateX(-4deg) scale(1.06)}}
+.folder-card:hover .folder-avatar:before{animation:papyrusOpen .75s ease both}
+@keyframes papyrusOpen{0%{transform:scaleX(.65) rotateY(-35deg)}55%{transform:scaleX(1.22) rotateY(24deg)}100%{transform:scaleX(1) rotateY(0)}}
+@media(max-width:680px){.workspace{display:block}.left-rail{margin:0;top:76px;left:0;height:auto;border-radius:0 18px 18px 0}.pilot-edge{display:none}}
+
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,7 +64,7 @@
 <header class="topbar">
 <button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir la navigation">☰</button>
 <div class="brand"><img src="./Logo%20R%20dore%CC%81.PNG" alt="Logo Rodolphe Torres Tirado"><div class="brand-copy"><strong>MON UNIVERS — Rodolphe Torres Tirado</strong><small>UNIVERS NUAGE · Communication et documents</small></div></div>
-<div class="top-spacer"></div><div class="connection"><i></i><span id="connectionText">Liaison Mon Univers en attente</span></div>
+<div class="top-spacer"></div><div class="connection"><i></i><span>UNIVERS NUAGE</span></div>
 </header>
 <div class="workspace">
 <aside class="left-rail" id="leftRail" aria-label="Navigation UNIVERS NUAGE">
@@ -41,7 +74,7 @@
 <button class="nav" data-view="folders"><span class="ico">▱</span>Fichiers & dossiers</button>
 <button class="nav" data-view="gallery"><span class="ico">▧</span>Galerie photos</button>
 <button class="nav" data-view="settings"><span class="ico">⚙</span>Paramètres</button>
-<div class="rail-bottom">Interface de consultation reliée à <a href="https://mon-univers.rodolphetorrestirado.com/">Mon Univers</a>.<br>Les données restent dans les services centraux.</div>
+<div class="rail-bottom"><span class="central-mark">✦</span><br>UNIVERS NUAGE</div>
 </aside>
 <div class="mobile-overlay" id="mobileOverlay"></div>
 <main class="main">
@@ -56,7 +89,7 @@
 <button class="dial-key" data-digit="7">7<small>PQRS</small></button><button class="dial-key" data-digit="8">8<small>TUV</small></button><button class="dial-key" data-digit="9">9<small>WXYZ</small></button>
 <button class="dial-key" data-digit="*">*</button><button class="dial-key" data-digit="0">0<small>+</small></button><button class="dial-key" data-digit="#">#</button>
 </div><div class="call-buttons"><button class="btn primary" id="callButton">☎ Appeler</button><button class="btn" id="smsButton">✉ Préparer un message</button><button class="btn ghost" id="eraseNumber">⌫ Effacer</button></div>
-<p class="hint">Les actions de communication et l’état d’appel sont transmis à Mon Univers lorsqu’une interface centrale est connectée.</p>
+<p class="hint">Les appels téléphoniques s’ouvrent avec le service d’appel de votre appareil.</p>
 </section>
 <section class="panel"><div class="panel-head"><strong>Activité & appels en cours</strong><span class="status-pill"><i></i>Synchronisation centrale</span></div><div id="callActivity" class="empty"><b>En attente des événements</b>Les appels, historiques, enregistrements et transcriptions apparaîtront ici lorsqu’ils seront fournis par Contact Intelligent via Mon Univers.</div></section>
 </div>
@@ -71,25 +104,25 @@
 <div class="field-wrap"><label class="field-label" for="messageText">Message</label><textarea class="field" id="messageText" placeholder="Écrivez votre message…"></textarea></div>
 <div class="attach"><label>＋ Ajouter des pièces jointes<input id="messageFiles" type="file" multiple></label><span id="messageFileNames">Aucune pièce jointe</span></div>
 <div class="field-wrap"><label class="field-label" for="translationLanguage">Langue de réponse souhaitée</label><select class="field" id="translationLanguage"><option value="auto">Langue du destinataire (automatique)</option><option value="fr">Français</option><option value="en">Anglais</option><option value="es">Espagnol</option><option value="it">Italien</option><option value="de">Allemand</option><option value="ar">Arabe</option></select></div>
-<div class="compose-foot"><span class="hint">Le brouillon reste dans la page jusqu’à son envoi vers Mon Univers.</span><button class="btn primary" id="sendMessage">Transmettre ↗</button></div>
+<div class="compose-foot"><span class="hint">Les SMS et courriels utilisent le service de messagerie de votre appareil.</span><button class="btn primary" id="sendMessage">Transmettre ↗</button></div>
 </section>
 </div>
 </section>
 <section class="view" id="view-folders">
 <div class="intro"><div class="eyebrow">Documents · Classement central</div><h1>Fichiers <em>& dossiers</em></h1><p>Les dossiers reprennent le modèle 3D fourni : relief sombre, métal et or patiné. Les contenus et fichiers restent hébergés dans le stockage central de Mon Univers.</p></div>
 <div class="folder-tools"><div class="toolbar"><button class="btn primary" id="newFolder">＋ Nouveau dossier</button><button class="btn" id="refreshFolders">↻ Actualiser</button></div><span class="status-pill"><i></i>Stockage Mon Univers</span></div>
-<div class="folder-grid" id="folderGrid">
+<div class="folder-open-panel panel" id="folderOpenPanel" hidden><div class="panel-head"><strong id="openedFolderTitle">Dossier</strong><button class="btn ghost" id="closeFolder">← Retour aux dossiers</button></div><div class="toolbar"><button class="btn" id="addFolderItem">＋ Ajouter un élément</button><button class="btn" id="renameOpenedFolder">Renommer</button><button class="btn" id="deleteOpenedFolder">Supprimer le dossier</button></div><div id="folderItems" class="folder-items"><div class="empty">Ce dossier est vide.</div></div></div><div class="folder-grid" id="folderGrid">
 <button class="folder-card" data-folder="Documents"><span class="folder-avatar">▤</span><strong class="folder-name">Documents</strong><small class="folder-meta">Dossier central</small></button>
 <button class="folder-card" data-folder="Photos"><span class="folder-avatar">▧</span><strong class="folder-name">Photos</strong><small class="folder-meta">Albums et images</small></button>
 <button class="folder-card" data-folder="Vidéos"><span class="folder-avatar">▶</span><strong class="folder-name">Vidéos</strong><small class="folder-meta">Médias personnels</small></button>
 <button class="folder-card" data-folder="Audio"><span class="folder-avatar">♫</span><strong class="folder-name">Audio</strong><small class="folder-meta">Vocaux et musique</small></button>
 <button class="folder-card" data-folder="Archives"><span class="folder-avatar">▣</span><strong class="folder-name">Archives</strong><small class="folder-meta">Classement général</small></button>
 </div>
-<p class="hint">Clic droit sur un dossier (ou appui prolongé sur téléphone) pour afficher les commandes de classement. Les commandes sont adressées au stockage central : aucune copie locale indépendante n’est créée ici.</p>
+<p class="hint">Clic droit sur ordinateur ou appui prolongé sur téléphone pour afficher les commandes. Les créations de cette interface restent temporaires tant que le raccordement au stockage central n’est pas disponible.</p>
 </section>
 <section class="view" id="view-gallery">
 <div class="intro"><div class="eyebrow">Médias · Photothèque</div><h1>Galerie <em>photos</em></h1><p>Albums, collections et photos issus du stockage central de Mon Univers. Les opérations de classement sont pilotées depuis cette interface.</p></div>
-<section class="panel"><div class="panel-head"><strong>Ma galerie</strong><small>Bibliothèque Mon Univers</small></div><div class="toolbar"><button class="btn" data-command="gallery.refresh">↻ Actualiser</button><button class="btn" data-command="gallery.select">Sélectionner</button><button class="btn" data-command="gallery.create-album">＋ Nouvel album</button></div><div id="galleryContent" class="empty"><b>Photothèque centralisée</b>Les albums et images seront affichés ici dès réception des éléments du stockage Mon Univers.</div></section>
+<section class="panel"><div class="panel-head"><strong>Ma galerie</strong><small>Bibliothèque Mon Univers</small></div><div class="toolbar"><button class="btn" data-command="gallery.refresh">↻ Actualiser</button><button class="btn" data-command="gallery.select">Sélectionner</button><button class="btn" data-command="gallery.create-album">＋ Nouvel album</button></div><div id="galleryContent" class="album-grid"><div class="empty"><b>Photothèque centralisée</b>Les albums et images apparaîtront dans cette galerie.</div></div></section>
 </section>
 <section class="view" id="view-settings">
 <div class="intro"><div class="eyebrow">Préférences · Apparence et fonctionnement</div><h1>Paramètres <em>Nuage</em></h1><p>Les préférences d’affichage de l’interface et les demandes de synchronisation sont regroupées ici.</p></div>
@@ -102,46 +135,62 @@
 </section>
 </main>
 </div>
-<aside class="right-rail" aria-label="Raccourcis latéraux"><button class="right-handle" aria-label="Ouvrir les raccourcis">RACCOURCIS</button><div class="right-content"><h3>Accès rapide</h3><button data-view="calls">Appels & activité</button><button data-view="messages">Nouvelle conversation</button><button data-view="folders">Mes dossiers</button><button data-view="gallery">Galerie photos</button><p>La navigation change de rubrique sans réinitialiser l’espace de communication.</p></div></aside>
+<div class="pilot-edge" id="pilotEdge" tabindex="0" aria-label="Ouvrir le panneau de gestion UNIVERS">
+ <aside class="pilot" aria-label="Panneau de gestion UNIVERS">
+  <div class="pilot-head"><span>UNIVERS · GESTION</span><span>✦</span></div>
+  <div class="central-pill"><i class="pulse"></i> Centre de pilotage</div>
+  <h2 class="group-title">Mes applications</h2>
+  <nav class="app-list">
+   <a class="panel-item" href="https://univers.rodolphetorrestirado.com/"><span class="qicon">⌂</span>Accueil UNIVERS</a>
+   <a class="panel-item" href="https://univers-calendrier.rodolphetorrestirado.com/"><span class="qicon">▦</span>Univers Calendrier</a>
+   <a class="panel-item" href="https://univers-nuage.rodolphetorrestirado.com/"><span class="qicon">☁</span>Univers Nuage</a>
+   <a class="panel-item" href="https://ma-musique.rodolphetorrestirado.com/"><span class="qicon">♫</span>Univers Musique</a>
+   <a class="panel-item" href="https://ma-gestion-web.rodolphetorrestirado.com/"><span class="qicon">▤</span>Univers Gestion</a>
+   <a class="panel-item" href="https://espace-creatif.rodolphetorrestirado.com/"><span class="qicon">✧</span>Univers Espace Créatif</a>
+   <a class="panel-item" href="https://go-pro.rodolphetorrestirado.com/"><span class="qicon">◉</span>GoPro</a>
+   <a class="panel-item" href="https://guerisseur-dame.rodolphetorrestirado.com/"><span class="qicon">✧</span>Guérisseur d’Âme</a>
+  </nav>
+  <button class="switch-button" type="button" onclick="location.href='https://univers.rodolphetorrestirado.com/'">OUVRIR UNIVERS</button>
+ </aside>
+</div>
 <div class="context-menu" id="contextMenu" role="menu"><button data-folder-action="open">Ouvrir</button><button data-folder-action="rename">Renommer</button><button data-folder-action="change-icon">Changer le logo / l’image</button><button data-folder-action="copy">Copier</button><button data-folder-action="cut">Couper</button><button data-folder-action="paste">Coller dans ce dossier</button><button data-folder-action="move">Déplacer</button><button data-folder-action="delete">Supprimer</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
-const channelName='MON_UNIVERS_CENTRAL';
-let bus=null,activeFolder=null,toastTimer=null,longPressTimer=null;
-function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3300)}
-function sendCentral(type,payload={}){const message={source:'univers-nuage',type,payload,at:new Date().toISOString()};if(bus){bus.postMessage(message);toast('Demande transmise à Mon Univers.')}else{window.parent.postMessage({channel:channelName,...message},'*');toast('Demande préparée. En attente de la liaison centrale Mon Univers.')}return message}
-try{if('BroadcastChannel'in window){bus=new BroadcastChannel(channelName);bus.onmessage=({data})=>{if(!data||data.source==='univers-nuage')return;handleCentral(data)}}}catch(e){bus=null}
-window.addEventListener('message',e=>{const d=e.data;if(d&&(d.channel===channelName||d.source==='mon-univers'))handleCentral(d)});
-function handleCentral(data){if(data.type==='connection.ready'||data.type==='session.ready'){$('connectionText').textContent='Liaison Mon Univers active';return}
-if(data.type==='calls.snapshot')renderActivity(data.payload);if(data.type==='messages.snapshot')renderConversations(data.payload);if(data.type==='files.snapshot')renderFolders(data.payload);if(data.type==='gallery.snapshot')renderGallery(data.payload);if(data.type==='call.event')renderActivity(data.payload);if(data.type==='message.event')renderConversations(data.payload)}
-function renderActivity(data){const el=$('callActivity');if(!data||!Array.isArray(data.items)||!data.items.length){el.className='empty';el.innerHTML='<b>Activité téléphonique</b>Aucun événement transmis pour le moment.';return}el.className='';el.replaceChildren(...data.items.map(item=>{const row=document.createElement('div');row.className='conversation';const title=document.createElement('strong');title.textContent=item.title||item.contact||'Communication';const sub=document.createElement('small');sub.textContent=[item.date,item.status,item.duration].filter(Boolean).join(' · ');row.append(title,sub);return row}))}
-function renderConversations(data){const el=$('conversationList');if(!data||!Array.isArray(data.items)||!data.items.length){el.className='empty';el.innerHTML='<b>Boîte de réception</b>Aucune conversation transmise pour le moment.';return}el.className='';el.replaceChildren(...data.items.map(item=>{const row=document.createElement('button');row.className='conversation';row.type='button';const title=document.createElement('strong');title.textContent=item.name||item.contact||'Conversation';const sub=document.createElement('small');sub.textContent=item.preview||item.lastMessage||'';row.append(title,sub);row.addEventListener('click',()=>sendCentral('messages.open',{conversationId:item.id}));return row}))}
-function renderFolders(data){if(!data||!Array.isArray(data.items))return;const grid=$('folderGrid');grid.replaceChildren(...data.items.map(item=>folderCard(item.name||'Dossier',item.icon||'▱',item.id)))}
-function folderCard(name,icon,id){const b=document.createElement('button');b.className='folder-card';b.dataset.folder=name;b.dataset.folderId=id||'';const av=document.createElement('span');av.className='folder-avatar';av.textContent=icon;const title=document.createElement('strong');title.className='folder-name';title.textContent=name;const meta=document.createElement('small');meta.className='folder-meta';meta.textContent='Stockage central';b.append(av,title,meta);return b}
-function renderGallery(data){const el=$('galleryContent');if(!data||!Array.isArray(data.items)||!data.items.length){el.className='empty';el.innerHTML='<b>Photothèque centralisée</b>Aucune photo transmise pour le moment.';return}el.className='';el.replaceChildren(...data.items.map(item=>{const card=document.createElement('button');card.className='conversation';card.textContent=item.name||'Photo';card.addEventListener('click',()=>sendCentral('gallery.open',{id:item.id}));return card}))}
-function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('leftRail').classList.remove('open');$('mobileOverlay').classList.remove('show');window.scrollTo({top:0,behavior:'smooth'})}
+let activeFolder=null,clipboard=null,folderItems={},albums=[],folders=[
+{name:'Documents',icon:'𓂀'},{name:'Photos',icon:'𓆸'},{name:'Vidéos',icon:'𓅃'},{name:'Audio',icon:'𓇼'},{name:'Archives',icon:'𓋹'}
+];
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('leftRail').classList.remove('open');$('mobileOverlay').classList.remove('show');}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
-$('mobileMenu').addEventListener('click',()=>{$('leftRail').classList.toggle('open');$('mobileOverlay').classList.toggle('show',$('leftRail').classList.contains('open'))});$('mobileOverlay').addEventListener('click',()=>{$('leftRail').classList.remove('open');$('mobileOverlay').classList.remove('show')});
-const phone=$('phoneNumber');document.querySelectorAll('[data-digit]').forEach(b=>b.addEventListener('click',()=>{phone.value+=b.dataset.digit;phone.focus()}));$('eraseNumber').addEventListener('click',()=>{phone.value=phone.value.slice(0,-1);phone.focus()});
-$('callButton').addEventListener('click',()=>{const value=phone.value.trim();if(!value){toast('Saisissez un numéro.');return}sendCentral('calls.start',{number:value});window.location.href='tel:'+value.replace(/[^+0-9*#]/g,'')});
-$('smsButton').addEventListener('click',()=>{const value=phone.value.trim();$('recipient').value=value;switchView('messages');$('messageText').focus()});
+$('mobileMenu').addEventListener('click',()=>{$('leftRail').classList.toggle('open');$('mobileOverlay').classList.toggle('show',$('leftRail').classList.contains('open'))});
+$('mobileOverlay').addEventListener('click',()=>{$('leftRail').classList.remove('open');$('mobileOverlay').classList.remove('show')});
+const phone=$('phoneNumber');
+document.querySelectorAll('[data-digit]').forEach(b=>b.addEventListener('click',()=>phone.value+=b.dataset.digit));
+$('eraseNumber').addEventListener('click',()=>phone.value=phone.value.slice(0,-1));
+$('callButton').addEventListener('click',()=>{const n=phone.value.trim();if(!n)return toast('Saisissez un numéro.');location.href='tel:'+n.replace(/[^+0-9*#]/g,'')});
+$('smsButton').addEventListener('click',()=>{$('recipient').value=phone.value;switchView('messages');$('messageText').focus()});
 $('channel').addEventListener('change',()=>{$('emailFields').classList.toggle('show',$('channel').value==='email')});
 $('messageFiles').addEventListener('change',()=>{$('messageFileNames').textContent=Array.from($('messageFiles').files||[]).map(f=>f.name).join(', ')||'Aucune pièce jointe'});
-$('sendMessage').addEventListener('click',()=>{const recipient=$('recipient').value.trim(),body=$('messageText').value;if(!recipient||!body.trim()){toast('Indiquez un destinataire et rédigez votre message.');return}sendCentral('messages.send',{recipient,channel:$('channel').value,body,cc:$('cc').value,bcc:$('bcc').value,subject:$('subject').value,replyLanguage:$('translationLanguage').value,attachments:Array.from($('messageFiles').files||[]).map(f=>({name:f.name,type:f.type,size:f.size}))})});
-function folderCommand(action,name=activeFolder){if(!name){toast('Sélectionnez un dossier.');return}if(action==='rename'){const next=prompt('Nouveau nom du dossier',name);if(!next||!next.trim())return;sendCentral('files.rename',{name,nextName:next.trim()});return}if(action==='change-icon'){const icon=prompt('Symbole ou emoji à afficher dans le carré du dossier','𓂀');if(icon)sendCentral('files.change-icon',{name,icon});return}if(action==='delete'&&!confirm('Demander la suppression du dossier « '+name+' » et de son contenu central ?'))return;sendCentral('files.'+action,{name})}
-$('newFolder').addEventListener('click',()=>{const name=prompt('Nom du nouveau dossier');if(name&&name.trim())sendCentral('files.create',{name:name.trim(),style:'nuage-3d-metal-gold'})});
-$('refreshFolders').addEventListener('click',()=>sendCentral('files.list',{}));
-$('folderGrid').addEventListener('click',e=>{const card=e.target.closest('.folder-card');if(!card)return;activeFolder=card.dataset.folder;sendCentral('files.open',{name:activeFolder,id:card.dataset.folderId||null})});
-const menu=$('contextMenu');function openMenu(x,y,name){activeFolder=name;menu.style.left=Math.min(x,window.innerWidth-205)+'px';menu.style.top=Math.min(y,window.innerHeight-330)+'px';menu.classList.add('open')}
-function closeMenu(){menu.classList.remove('open')}
-$('folderGrid').addEventListener('contextmenu',e=>{const card=e.target.closest('.folder-card');if(!card)return;e.preventDefault();openMenu(e.clientX,e.clientY,card.dataset.folder)});
-$('folderGrid').addEventListener('touchstart',e=>{const card=e.target.closest('.folder-card');if(!card)return;activeFolder=card.dataset.folder;longPressTimer=setTimeout(()=>openMenu(e.touches[0].clientX,e.touches[0].clientY,activeFolder),650)},{passive:true});
-['touchend','touchmove','touchcancel'].forEach(ev=>$('folderGrid').addEventListener(ev,()=>clearTimeout(longPressTimer),{passive:true}));
-menu.addEventListener('click',e=>{const b=e.target.closest('[data-folder-action]');if(!b)return;folderCommand(b.dataset.folderAction);closeMenu()});document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>sendCentral(b.dataset.command,{})));
-sendCentral('connection.hello',{app:'univers-nuage',version:2,capabilities:['calls','messages','translation','files','gallery','settings','broadcast-channel']});
+$('sendMessage').addEventListener('click',()=>{const r=$('recipient').value.trim(),m=$('messageText').value.trim();if(!r||!m)return toast('Indiquez un destinataire et un message.');if($('channel').value==='sms'){location.href='sms:'+encodeURIComponent(r)+'?&body='+encodeURIComponent(m)}else if($('channel').value==='email'){location.href='mailto:'+encodeURIComponent(r)+'?subject='+encodeURIComponent($('subject').value)+'&body='+encodeURIComponent(m)}else toast('Ouvrez WhatsApp pour poursuivre cette conversation.');});
+function renderFolders(){const grid=$('folderGrid');grid.replaceChildren();folders.forEach((f,i)=>{const b=document.createElement('button');b.className='folder-card';b.dataset.index=i;b.innerHTML='<span class="folder-avatar"></span><strong class="folder-name"></strong><small class="folder-meta">Dossier</small>';b.querySelector('.folder-name').textContent=f.name;b.addEventListener('click',()=>openFolder(i));b.addEventListener('contextmenu',e=>{e.preventDefault();activeFolder=i;showMenu(e.clientX,e.clientY)});let timer;b.addEventListener('touchstart',e=>{timer=setTimeout(()=>{activeFolder=i;showMenu(e.touches[0].clientX,e.touches[0].clientY)},650)},{passive:true});['touchend','touchmove','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(timer),{passive:true}));grid.append(b)});}
+function openFolder(i){activeFolder=i;const f=folders[i];$('folderGrid').hidden=true;$('folderOpenPanel').hidden=false;$('openedFolderTitle').textContent=f.name;renderFolderItems();}
+function renderFolderItems(){const items=folderItems[activeFolder]||[];const el=$('folderItems');el.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Ce dossier est vide. Utilisez « Ajouter un élément » pour y placer un élément de démonstration.';el.append(empty);return}items.forEach((item,i)=>{const b=document.createElement('button');b.className='folder-item';b.textContent=item.name;const sm=document.createElement('small');sm.textContent=item.type||'Élément';b.append(sm);b.addEventListener('contextmenu',e=>{e.preventDefault();const choice=prompt('Action : renommer, copier ou supprimer','renommer');if(choice==='renommer'){const n=prompt('Nouveau nom',item.name);if(n)item.name=n}else if(choice==='copier'){clipboard={...item}}else if(choice==='supprimer'){items.splice(i,1)}renderFolderItems()});el.append(b)});}
+$('closeFolder').addEventListener('click',()=>{$('folderOpenPanel').hidden=true;$('folderGrid').hidden=false;activeFolder=null});
+$('newFolder').addEventListener('click',()=>{const n=prompt('Nom du nouveau dossier');if(n&&n.trim()){folders.push({name:n.trim(),icon:'𓂀'});renderFolders();toast('Dossier ajouté à cette session.')}});
+$('refreshFolders').addEventListener('click',()=>{renderFolders();toast('Affichage actualisé.')});
+$('addFolderItem').addEventListener('click',()=>{const n=prompt('Nom de l’élément à ajouter');if(n&&n.trim()){(folderItems[activeFolder]??=[]).push({name:n.trim(),type:'Élément'});renderFolderItems()}});
+$('renameOpenedFolder').addEventListener('click',()=>{if(activeFolder===null)return;const n=prompt('Nouveau nom',folders[activeFolder].name);if(n&&n.trim()){folders[activeFolder].name=n.trim();$('openedFolderTitle').textContent=n.trim();renderFolders()}});
+$('deleteOpenedFolder').addEventListener('click',()=>{if(activeFolder===null||!confirm('Supprimer ce dossier de la session ?'))return;folders.splice(activeFolder,1);folderItems={};activeFolder=null;$('folderOpenPanel').hidden=true;$('folderGrid').hidden=false;renderFolders()});
+const menu=$('contextMenu');function showMenu(x,y){menu.style.left=Math.min(x,innerWidth-205)+'px';menu.style.top=Math.min(y,innerHeight-330)+'px';menu.classList.add('open')}function hideMenu(){menu.classList.remove('open')}
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-folder-action]');if(!b)return;const f=folders[activeFolder];if(!f)return;const a=b.dataset.folderAction;if(a==='open')openFolder(activeFolder);if(a==='rename'){const n=prompt('Nouveau nom',f.name);if(n&&n.trim())f.name=n.trim()}if(a==='delete'&&confirm('Supprimer ce dossier de la session ?'))folders.splice(activeFolder,1);if(a==='copy')clipboard={...f};if(a==='cut'){clipboard={...f};folders.splice(activeFolder,1)}if(a==='paste'&&clipboard)folders.push({...clipboard});if(a==='change-icon')toast('Le symbole égyptien animé est appliqué automatiquement selon le dossier.');renderFolders();hideMenu()});
+document.addEventListener('click',e=>{if(!menu.contains(e.target))hideMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMenu()});
+function renderAlbums(){const el=$('galleryContent');el.replaceChildren();if(!albums.length){const empty=document.createElement('div');empty.className='empty';empty.innerHTML='<b>Votre galerie</b>Aucun album pour le moment. Créez votre premier album.';el.append(empty);return}albums.forEach((a,i)=>{const b=document.createElement('button');b.className='album-card';b.textContent='𓆸  '+a.name;const sm=document.createElement('small');sm.textContent='Album · '+a.items.length+' élément(s)';b.append(sm);b.addEventListener('click',()=>{const action=prompt('Album : ouvrir, renommer, supprimer','ouvrir');if(action==='renommer'){const n=prompt('Nouveau nom',a.name);if(n)a.name=n}else if(action==='supprimer'&&confirm('Supprimer cet album ?'))albums.splice(i,1);else if(action==='ouvrir')toast('Album ouvert. Vous pouvez ajouter des éléments via le menu de l’album.');renderAlbums()});el.append(b)});}
+document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.command;if(c==='gallery.create-album'){const n=prompt('Nom du nouvel album');if(n&&n.trim()){albums.push({name:n.trim(),items:[]});renderAlbums();toast('Album créé dans cette session.')}}else if(c==='gallery.refresh'){renderAlbums();toast('Galerie actualisée.')}else if(c==='gallery.select')toast('Sélectionnez un album pour le gérer.');else toast('Réglage disponible dans cette interface.')}));
+// Keyboard and pointer access to the true UNIVERS-style right-side panel.
+$('pilotEdge').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pilotEdge').classList.toggle('keyboard-open')}});
+renderFolders();renderAlbums();
 })();
 </script>
 </body>

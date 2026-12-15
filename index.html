@@ -668,12 +668,12 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none!important;box-shad
           <div class="call-status" id="callStatus">
             <div class="call-status-icon">☎</div>
             <div class="call-status-text">
-              <b id="callStatusTitle">Prêt à appeler</b>
-              <small id="callStatusSub">Composez un numéro pour commencer</small>
+              <b id="callStatusTitle">Fonction non connectée</b>
+              <small id="callStatusSub">Aucun service téléphonique n’est relié à cet aperçu.</small>
             </div>
           </div>
 
-          <input class="field call-input" type="tel" id="callNumber" placeholder="—" aria-label="Numéro à appeler">
+          <input class="field call-input" type="tel" id="callNumber" disabled aria-disabled="true" placeholder="—" aria-label="Numéro à appeler">
 
           <div class="dialer-pad" aria-label="Clavier numérique">
             <button class="dialer-key" disabled data-key="1">1</button>
@@ -714,19 +714,19 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none!important;box-shad
               <div class="recording-avatar">🎙</div>
               <div class="recording-info">
                 <b>Aucun enregistrement</b>
-                <small>Vos appels enregistrés apparaîtront ici</small>
+                <small>Aucun enregistrement chargé</small>
               </div>
               <button class="recording-play" aria-label="Écouter" disabled>▶</button>
             </div>
           </div>
 
           <div class="block-head" style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border-soft);border-bottom:none;padding-bottom:0;margin-bottom:10px">
-            <b style="font-size:12px">Écoute en direct</b>
+            <b style="font-size:12px">Transcription audio</b>
             <small id="liveLabel">Aucun flux</small>
           </div>
           <div class="thread" id="liveThread" style="min-height:100px;max-height:180px;padding:12px">
             <div style="color:var(--text-muted);font-size:12px;text-align:center;padding:24px">
-              La transcription en direct apparaîtra ici pendant l'appel.
+              Aucun flux audio ni transcription n’est connecté.
             </div>
           </div>
         </div>
@@ -789,7 +789,7 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none!important;box-shad
             </div>
           </div>
 
-          <textarea class="field" id="msgBody" rows="3" placeholder="Écrire votre message…" style="resize:vertical;min-height:80px"></textarea>
+          <textarea class="field" id="msgBody" disabled aria-disabled="true" rows="3" placeholder="Écrire votre message…" style="resize:vertical;min-height:80px"></textarea>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
             <button class="soft-btn primary" id="btnSend" disabled aria-disabled="true" style="flex:1;justify-content:center">
@@ -887,7 +887,7 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none!important;box-shad
     <section class="view" id="view-operators">
       <div class="hero">
         <div class="eyebrow"><span class="eyebrow-star">◉</span>Configuration</div>
-        <h1>Opérateurs<br><em>connectés.</em></h1>
+        <h1>Opérateurs<br><em>disponibles.</em></h1>
         <p>Aperçu des opérateurs. Aucune connexion opérateur n’est configurée.</p>
       </div>
 

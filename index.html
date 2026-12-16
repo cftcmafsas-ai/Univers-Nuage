@@ -57,6 +57,69 @@
 @media(max-width:680px){.workspace{display:block}.left-rail{margin:0;top:76px;left:0;height:auto;border-radius:0 18px 18px 0}.pilot-edge{display:none}}
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Adaptation renforcée : grands écrans, tablettes et téléphones */
+html,body{width:100%;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%}
+.workspace{grid-template-columns:248px minmax(0,1fr)}
+.main,.panel,.setting,.grid2>*,.message-grid>*{min-width:0}
+.field,button,select,textarea{max-width:100%}
+.toolbar{align-items:stretch}
+.toolbar .btn{flex:0 1 auto}
+.folder-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr))}
+@media(max-width:1024px){
+ .workspace{grid-template-columns:220px minmax(0,1fr)}
+ .main{padding:26px 20px 70px}
+ .grid2,.message-grid{grid-template-columns:minmax(0,1fr)}
+ .pilot-edge{display:none}
+}
+@media(max-width:680px){
+ .topbar{height:76px;min-height:76px;padding:8px 12px;gap:8px}
+ .brand{gap:9px;min-width:0;flex:1}
+ .brand img{width:43px;height:43px}
+ .brand-copy strong{font-size:clamp(11px,3.5vw,14px);white-space:normal;line-height:1.15}
+ .brand-copy small{font-size:7px;letter-spacing:.07em}
+ .workspace{display:block;min-height:calc(100dvh - 76px)}
+ .left-rail{position:fixed;z-index:55;top:76px;bottom:0;left:0;width:min(290px,88vw);height:auto;max-height:calc(100dvh - 76px);margin:0;padding:16px 12px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border-radius:0 18px 18px 0}
+ .main{width:100%;padding:22px 12px calc(70px + env(safe-area-inset-bottom))}
+ .intro{margin-bottom:18px}
+ h1{font-size:clamp(25px,7vw,34px);overflow-wrap:anywhere}
+ .intro p{font-size:12px}
+ .panel{width:100%;padding:14px;border-radius:15px}
+ .grid2,.message-grid,.settings-grid{grid-template-columns:minmax(0,1fr)}
+ .compose-top,.email-fields{grid-template-columns:minmax(0,1fr)}
+ .email-fields .wide{grid-column:auto}
+ .toolbar{display:flex;flex-wrap:wrap;gap:7px}
+ .toolbar .btn,.call-buttons .btn{flex:1 1 135px;min-width:0;white-space:normal}
+ .compose-foot{align-items:stretch}
+ .compose-foot .btn{width:100%}
+ .folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .folder-card{min-height:132px;padding:11px 9px}
+ .folder-name{font-size:10px;overflow-wrap:anywhere}
+ .folder-meta{font-size:8px}
+ .folder-avatar{width:29px;height:29px;top:10px;left:10px}
+ .folder-items,.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .phone-number{font-size:19px;letter-spacing:.06em}
+ .dialer{max-width:100%;gap:7px}
+ .dial-key{min-height:51px}
+ .panel-head{align-items:flex-start;flex-wrap:wrap}
+ .status-pill{white-space:normal}
+ .mobile-overlay.show{inset:76px 0 0}
+ input,textarea,select{font-size:16px!important}
+ .attach label{min-height:40px;display:inline-flex;align-items:center}
+}
+@media(max-width:380px){
+ .main{padding-inline:9px}
+ .folder-grid,.folder-items,.album-grid{grid-template-columns:minmax(0,1fr)}
+ .folder-card{min-height:116px}
+ .call-buttons .btn,.toolbar .btn{flex-basis:100%}
+ .panel{padding:12px}
+ .dial-key{min-height:47px}
+}
+@media(hover:none){
+ .folder-card:hover{transform:none}
+ .pilot-edge{display:none}
+}
 </style>
 </head>
 <body>
@@ -198,8 +261,40 @@ const $=id=>document.getElementById(id);
 let activeFolder=null,clipboard=null,folderItems={},albums=[],folders=[
 {name:'Documents',icon:'𓂀'},{name:'Photos',icon:'𓆸'},{name:'Vidéos',icon:'𓅃'},{name:'Audio',icon:'𓇼'},{name:'Archives',icon:'𓋹'}
 ];
+
+/* Canal inter-onglets : même origine navigateur, sans prétendre synchroniser les appareils. */
+const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('univers-nuage-v1') : null;
+const tabId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())+'-'+Math.random().toString(36).slice(2);
+function broadcast(type,payload){
+ if(!channel)return;
+ channel.postMessage({app:'univers-nuage',type,payload,source:tabId,at:Date.now()});
+}
+if(channel){
+ channel.addEventListener('message',event=>{
+  const msg=event.data;
+  if(!msg||msg.app!=='univers-nuage'||msg.source===tabId)return;
+  if(msg.type==='view'&&typeof msg.payload==='string'){
+   const target=document.getElementById('view-'+msg.payload);
+   if(target)switchView(msg.payload,false);
+  }
+  if(msg.type==='folders'&&Array.isArray(msg.payload)){
+   folders=msg.payload.map(x=>({name:String(x.name||''),icon:String(x.icon||'𓂀')}));
+   renderFolders();
+   if(activeFolder!==null&&activeFolder<folders.length){
+    $('openedFolderTitle').textContent=folders[activeFolder].name;
+    renderFolderItems();
+   }
+  }
+  if(msg.type==='albums'&&Array.isArray(msg.payload)){
+   albums=msg.payload.map(x=>({name:String(x.name||''),items:Array.isArray(x.items)?x.items:[]}));
+   renderAlbums();
+  }
+ });
+}
+function publishFolderState(){broadcast('folders',folders.map(f=>({name:f.name,icon:f.icon||'𓂀'})));}
+function publishAlbumState(){broadcast('albums',albums.map(a=>({name:a.name,items:a.items||[]})));}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
-function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('leftRail').classList.remove('open');$('mobileOverlay').classList.remove('show');}
+function switchView(name,notify=true){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('leftRail').classList.remove('open');$('mobileOverlay').classList.remove('show');if(notify)broadcast('view',name);}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
 $('mobileMenu').addEventListener('click',()=>{$('leftRail').classList.toggle('open');$('mobileOverlay').classList.toggle('show',$('leftRail').classList.contains('open'))});
 $('mobileOverlay').addEventListener('click',()=>{$('leftRail').classList.remove('open');$('mobileOverlay').classList.remove('show')});
@@ -215,19 +310,21 @@ function renderFolders(){const grid=$('folderGrid');grid.replaceChildren();folde
 function openFolder(i){activeFolder=i;const f=folders[i];$('folderGrid').hidden=true;$('folderOpenPanel').hidden=false;$('openedFolderTitle').textContent=f.name;renderFolderItems();}
 function renderFolderItems(){const items=folderItems[activeFolder]||[];const el=$('folderItems');el.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Ce dossier est vide. Utilisez « Ajouter un élément » pour y placer un élément de démonstration.';el.append(empty);return}items.forEach((item,i)=>{const b=document.createElement('button');b.className='folder-item';b.textContent=item.name;const sm=document.createElement('small');sm.textContent=item.type||'Élément';b.append(sm);b.addEventListener('contextmenu',e=>{e.preventDefault();const choice=prompt('Action : renommer, copier ou supprimer','renommer');if(choice==='renommer'){const n=prompt('Nouveau nom',item.name);if(n)item.name=n}else if(choice==='copier'){clipboard={...item}}else if(choice==='supprimer'){items.splice(i,1)}renderFolderItems()});el.append(b)});}
 $('closeFolder').addEventListener('click',()=>{$('folderOpenPanel').hidden=true;$('folderGrid').hidden=false;activeFolder=null});
-$('newFolder').addEventListener('click',()=>{const n=prompt('Nom du nouveau dossier');if(n&&n.trim()){folders.push({name:n.trim(),icon:'𓂀'});renderFolders();toast('Dossier ajouté à cette session.')}});
+$('newFolder').addEventListener('click',()=>{const n=prompt('Nom du nouveau dossier');if(n&&n.trim()){folders.push({name:n.trim(),icon:'𓂀'});renderFolders();publishFolderState();toast('Dossier ajouté à cette session.')}});
 $('refreshFolders').addEventListener('click',()=>{renderFolders();toast('Affichage actualisé.')});
 $('addFolderItem').addEventListener('click',()=>{const n=prompt('Nom de l’élément à ajouter');if(n&&n.trim()){(folderItems[activeFolder]??=[]).push({name:n.trim(),type:'Élément'});renderFolderItems()}});
-$('renameOpenedFolder').addEventListener('click',()=>{if(activeFolder===null)return;const n=prompt('Nouveau nom',folders[activeFolder].name);if(n&&n.trim()){folders[activeFolder].name=n.trim();$('openedFolderTitle').textContent=n.trim();renderFolders()}});
-$('deleteOpenedFolder').addEventListener('click',()=>{if(activeFolder===null||!confirm('Supprimer ce dossier de la session ?'))return;folders.splice(activeFolder,1);folderItems={};activeFolder=null;$('folderOpenPanel').hidden=true;$('folderGrid').hidden=false;renderFolders()});
+$('renameOpenedFolder').addEventListener('click',()=>{if(activeFolder===null)return;const n=prompt('Nouveau nom',folders[activeFolder].name);if(n&&n.trim()){folders[activeFolder].name=n.trim();$('openedFolderTitle').textContent=n.trim();renderFolders();publishFolderState()}});
+$('deleteOpenedFolder').addEventListener('click',()=>{if(activeFolder===null||!confirm('Supprimer ce dossier de la session ?'))return;folders.splice(activeFolder,1);folderItems={};activeFolder=null;$('folderOpenPanel').hidden=true;$('folderGrid').hidden=false;renderFolders();publishFolderState()});
 const menu=$('contextMenu');function showMenu(x,y){menu.style.left=Math.min(x,innerWidth-205)+'px';menu.style.top=Math.min(y,innerHeight-330)+'px';menu.classList.add('open')}function hideMenu(){menu.classList.remove('open')}
-menu.addEventListener('click',e=>{const b=e.target.closest('[data-folder-action]');if(!b)return;const f=folders[activeFolder];if(!f)return;const a=b.dataset.folderAction;if(a==='open')openFolder(activeFolder);if(a==='rename'){const n=prompt('Nouveau nom',f.name);if(n&&n.trim())f.name=n.trim()}if(a==='delete'&&confirm('Supprimer ce dossier de la session ?'))folders.splice(activeFolder,1);if(a==='copy')clipboard={...f};if(a==='cut'){clipboard={...f};folders.splice(activeFolder,1)}if(a==='paste'&&clipboard)folders.push({...clipboard});if(a==='change-icon')toast('Le symbole égyptien animé est appliqué automatiquement selon le dossier.');renderFolders();hideMenu()});
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-folder-action]');if(!b)return;const f=folders[activeFolder];if(!f)return;const a=b.dataset.folderAction;if(a==='open')openFolder(activeFolder);if(a==='rename'){const n=prompt('Nouveau nom',f.name);if(n&&n.trim())f.name=n.trim()}if(a==='delete'&&confirm('Supprimer ce dossier de la session ?'))folders.splice(activeFolder,1);if(a==='copy')clipboard={...f};if(a==='cut'){clipboard={...f};folders.splice(activeFolder,1)}if(a==='paste'&&clipboard)folders.push({...clipboard});if(a==='change-icon')toast('Le symbole égyptien animé est appliqué automatiquement selon le dossier.');renderFolders();publishFolderState();hideMenu()});
 document.addEventListener('click',e=>{if(!menu.contains(e.target))hideMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMenu()});
-function renderAlbums(){const el=$('galleryContent');el.replaceChildren();if(!albums.length){const empty=document.createElement('div');empty.className='empty';empty.innerHTML='<b>Votre galerie</b>Aucun album pour le moment. Créez votre premier album.';el.append(empty);return}albums.forEach((a,i)=>{const b=document.createElement('button');b.className='album-card';b.textContent='𓆸  '+a.name;const sm=document.createElement('small');sm.textContent='Album · '+a.items.length+' élément(s)';b.append(sm);b.addEventListener('click',()=>{const action=prompt('Album : ouvrir, renommer, supprimer','ouvrir');if(action==='renommer'){const n=prompt('Nouveau nom',a.name);if(n)a.name=n}else if(action==='supprimer'&&confirm('Supprimer cet album ?'))albums.splice(i,1);else if(action==='ouvrir')toast('Album ouvert. Vous pouvez ajouter des éléments via le menu de l’album.');renderAlbums()});el.append(b)});}
-document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.command;if(c==='gallery.create-album'){const n=prompt('Nom du nouvel album');if(n&&n.trim()){albums.push({name:n.trim(),items:[]});renderAlbums();toast('Album créé dans cette session.')}}else if(c==='gallery.refresh'){renderAlbums();toast('Galerie actualisée.')}else if(c==='gallery.select')toast('Sélectionnez un album pour le gérer.');else toast('Réglage disponible dans cette interface.')}));
+function renderAlbums(){const el=$('galleryContent');el.replaceChildren();if(!albums.length){const empty=document.createElement('div');empty.className='empty';empty.innerHTML='<b>Votre galerie</b>Aucun album pour le moment. Créez votre premier album.';el.append(empty);return}albums.forEach((a,i)=>{const b=document.createElement('button');b.className='album-card';b.textContent='𓆸  '+a.name;const sm=document.createElement('small');sm.textContent='Album · '+a.items.length+' élément(s)';b.append(sm);b.addEventListener('click',()=>{const action=prompt('Album : ouvrir, renommer, supprimer','ouvrir');if(action==='renommer'){const n=prompt('Nouveau nom',a.name);if(n)a.name=n}else if(action==='supprimer'&&confirm('Supprimer cet album ?'))albums.splice(i,1);else if(action==='ouvrir')toast('Album ouvert. Vous pouvez ajouter des éléments via le menu de l’album.');renderAlbums();publishAlbumState()});el.append(b)});}
+document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.command;if(c==='gallery.create-album'){const n=prompt('Nom du nouvel album');if(n&&n.trim()){albums.push({name:n.trim(),items:[]});renderAlbums();publishAlbumState();toast('Album créé dans cette session.')}}else if(c==='gallery.refresh'){renderAlbums();toast('Galerie actualisée.')}else if(c==='gallery.select')toast('Sélectionnez un album pour le gérer.');else toast('Réglage disponible dans cette interface.')}));
 // Keyboard and pointer access to the true UNIVERS-style right-side panel.
 $('pilotEdge').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pilotEdge').classList.toggle('keyboard-open')}});
 renderFolders();renderAlbums();
+// État initial partagé aux autres onglets lors des premières modifications ; pas de stockage persistant ajouté.
+
 })();
 </script>
 </body>

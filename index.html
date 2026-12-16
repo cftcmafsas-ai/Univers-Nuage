@@ -289,7 +289,22 @@ if(channel){
    albums=msg.payload.map(x=>({name:String(x.name||''),items:Array.isArray(x.items)?x.items:[]}));
    renderAlbums();
   }
+  if(msg.type==='sync-request'){
+   broadcast('sync-state',{
+    view:document.querySelector('.view.active')?.id.replace('view-','')||'calls',
+    folders:folders.map(f=>({name:f.name,icon:f.icon||'𓂀'})),
+    albums:albums.map(a=>({name:a.name,items:a.items||[]}))
+   });
+  }
+  if(msg.type==='sync-state'&&msg.payload&&Array.isArray(msg.payload.folders)&&Array.isArray(msg.payload.albums)){
+   folders=msg.payload.folders.map(x=>({name:String(x.name||''),icon:String(x.icon||'𓂀')}));
+   albums=msg.payload.albums.map(x=>({name:String(x.name||''),items:Array.isArray(x.items)?x.items:[]}));
+   renderFolders();renderAlbums();
+   if(typeof msg.payload.view==='string'&&document.getElementById('view-'+msg.payload.view))switchView(msg.payload.view,false);
+  }
  });
+ // Demande l'état courant aux autres onglets déjà ouverts.
+ broadcast('sync-request',null);
 }
 function publishFolderState(){broadcast('folders',folders.map(f=>({name:f.name,icon:f.icon||'𓂀'})));}
 function publishAlbumState(){broadcast('albums',albums.map(a=>({name:a.name,items:a.items||[]})));}

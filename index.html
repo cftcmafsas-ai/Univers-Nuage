@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--gold:#e6b85c;--gold-hi:#ffe6a0;--gold-line:rgba(230,184,92,.4);--cyan:#3fd8ff;--text:#f3f6fb;--muted:#93a7c4;--line:rgba(147,167,196,.2);--font-size:14px;--folder-size:165px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,20 +22,19 @@ button{color:inherit;cursor:pointer;background:none;border:none;-webkit-tap-high
 a{color:inherit;text-decoration:none}
 .app{min-height:100vh;position:relative;z-index:1}
 
-/* TOPBAR */
 .topbar{height:100px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,42px);background:rgba(4,11,24,.55);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid rgba(230,184,92,.35);box-shadow:0 2px 20px rgba(0,0,0,.35)}
 .topbar::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--gold),transparent);opacity:.7}
 .brand{display:flex;align-items:center;gap:16px;min-width:0}
 .brand-logo-img{width:74px;height:74px;flex-shrink:0;object-fit:contain;border-radius:14px;filter:drop-shadow(0 0 18px rgba(230,184,92,.55)) drop-shadow(0 2px 4px rgba(0,0,0,.5));background:transparent;display:block}
 .brand-copy strong{display:block;font:600 clamp(15px,2vw,20px) Cinzel,serif;letter-spacing:.12em;color:var(--gold-hi);text-shadow:0 0 16px rgba(230,184,92,.35);white-space:nowrap}
 .brand-copy small{display:block;margin-top:3px;color:var(--muted);font-size:10px;letter-spacing:.15em;text-transform:uppercase}
-#themeToggle{margin-left:auto;font-size:16px}
+.topbar-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.status-pill.sync{cursor:default}
+.status-pill.sync i{transition:background .3s ease,box-shadow .3s ease}
 
-/* LAYOUT */
 .workspace{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 100px)}
 .left-rail{position:sticky;top:100px;height:calc(100vh - 100px);padding:22px 14px;display:flex;flex-direction:column;gap:6px;background:rgba(4,11,24,.42);backdrop-filter:blur(20px) saturate(160%);border-right:1px solid rgba(230,184,92,.25)}
-.rail-label{padding:5px 12px 10px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
-.rail-label::before{content:"✦ ";color:var(--cyan)}
+.rail-label{display:none}
 .nav{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid transparent;border-radius:14px;color:var(--text);text-align:left;font-size:12.5px;font-weight:500;transition:all .22s}
 .nav::before{content:"";position:absolute;left:0;top:50%;width:2px;height:0;background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-radius:2px;transform:translateY(-50%);transition:height .25s}
 .nav .ico{width:22px;text-align:center;color:var(--cyan);font-size:16px;flex-shrink:0;transition:all .22s}
@@ -88,7 +88,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .hint{margin:13px 0 0;color:var(--muted);font-size:10.5px;line-height:1.65}
 
-/* APPELS */
 .phone-number{display:block;width:100%;margin:8px 0 16px;text-align:center;font:600 22px Cinzel,serif;letter-spacing:.1em;font-family:'JetBrains Mono',monospace}
 .dialer{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:0 auto 16px}
 .dial-key{min-height:60px;border:1px solid var(--gold-line);border-radius:99px;background:linear-gradient(145deg,rgba(15,32,56,.9),rgba(6,16,33,.94));color:var(--gold-hi);font:600 19px Cinzel,serif;transition:all .15s;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -97,7 +96,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .dial-key small{display:block;margin-top:2px;color:var(--muted);font:500 8px Inter,sans-serif;letter-spacing:.13em}
 .call-buttons{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 
-/* MESSAGES */
 .message-grid{display:grid;grid-template-columns:minmax(210px,.7fr) minmax(0,1.4fr);gap:18px}
 .compose-top{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:10px}
 .email-fields{display:none;grid-template-columns:1fr 1fr;gap:10px}
@@ -114,7 +112,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .signature-panel input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
 .signature-text{min-height:76px;margin-top:8px}
 
-/* DOSSIERS & ALBUMS */
 .folder-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--folder-size)),1fr));gap:18px}
 .folder-card{position:relative;min-height:165px;padding:14px 13px 13px;border:1px solid var(--gold-line);border-radius:18px;background:linear-gradient(150deg,rgba(15,32,56,.7),rgba(4,11,24,.85));box-shadow:0 12px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;cursor:pointer;transition:all .25s}
@@ -122,6 +119,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .folder-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,13,24,.04) 0%,rgba(5,13,24,.24) 35%,rgba(3,9,18,.9) 100%);pointer-events:none}
 .folder-card:hover{border-color:var(--gold-hi);transform:translateY(-4px);box-shadow:0 0 28px rgba(230,184,92,.2),0 15px 32px rgba(0,0,0,.35)}
 .folder-card.selected{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(255,230,160,.4),0 0 28px rgba(230,184,92,.3)}
+.folder-card.dragover{border-color:var(--cyan);box-shadow:0 0 24px rgba(63,216,255,.4)}
 .folder-card>*{position:relative;z-index:1}
 .folder-avatar{position:absolute;top:15px;left:15px;width:38px;height:38px;border:1px solid rgba(236,210,157,.7);border-radius:12px;background:linear-gradient(145deg,rgba(10,25,43,.9),rgba(3,9,18,.9));display:grid;place-items:center;color:var(--gold-hi);font-size:0;box-shadow:0 3px 14px rgba(0,0,0,.5);overflow:visible}
 .folder-avatar::before{content:"";width:26px;height:26px;display:block;background:radial-gradient(circle at 35% 25%,#fff0c2,#c99a45 38%,#68451d 72%,#151c25);clip-path:polygon(50% 0,64% 24%,92% 18%,78% 45%,100% 62%,68% 66%,50% 100%,32% 66%,0 62%,22% 45%,8% 18%,36% 24%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.8));animation:egyptianBreath 4.5s ease-in-out infinite}
@@ -144,7 +142,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .folder-item small{display:block;color:var(--muted);margin-top:7px;font-size:10px}
 .folder-item.selected{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(255,230,160,.4)}
 
-/* RÉGLAGES */
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .setting{padding:18px;border:1px solid var(--line);border-radius:16px;background:rgba(4,11,24,.3);transition:all .22s}
 .setting strong{display:block;margin-bottom:7px;color:var(--gold-hi);font:600 12.5px Cinzel,serif}
@@ -176,7 +173,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .danger-zone b{display:block;color:var(--gold-hi);font:600 12.5px Cinzel,serif;margin-bottom:10px}
 .danger-zone p{color:var(--muted);font-size:11px;margin-bottom:12px;line-height:1.6}
 
-/* ATELIER CRÉATIF */
 .creative-drop{border:2px dashed var(--gold-line);border-radius:18px;padding:26px 18px;text-align:center;cursor:pointer;transition:all .25s;margin-bottom:16px;background:rgba(4,11,24,.35)}
 .creative-drop:hover,.creative-drop.dragover{border-color:var(--cyan);background:rgba(63,216,255,.06);box-shadow:0 0 24px rgba(63,216,255,.15)}
 .creative-drop-icon{display:block;font-size:36px;margin-bottom:8px;color:var(--gold-hi)}
@@ -199,7 +195,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .platform-card .ratio-tag{position:absolute;top:6px;right:6px;padding:2px 6px;border-radius:6px;background:rgba(63,216,255,.15);border:1px solid rgba(63,216,255,.4);color:var(--cyan);font-size:9px;font-weight:700;font-family:'JetBrains Mono',monospace}
 .format-info{padding:12px 14px;border:1px dashed var(--gold-line);border-radius:14px;background:rgba(4,11,24,.4);font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px}
 .format-info b{color:var(--gold-hi);font-weight:600}
-.format-info .warn{color:var(--gold-hi);display:block;margin-top:6px}
 .canvas-frame{position:relative;background:#000;border-radius:18px;overflow:hidden;border:1px solid var(--gold-line);box-shadow:0 0 24px rgba(63,216,255,.1)}
 .canvas-frame canvas{display:block;width:100%;height:auto;background:#000}
 .canvas-info{display:flex;justify-content:space-between;padding:9px 14px;background:rgba(4,11,24,.7);font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;border-top:1px solid var(--line)}
@@ -210,7 +205,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .creative-settings select.field{width:auto;min-width:180px;padding:10px 14px;font-size:12px}
 .export-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
 
-/* CARTES */
 .map-panel{padding:0;overflow:hidden;border-radius:22px;border:1px solid var(--gold-line);background:linear-gradient(145deg,rgba(9,22,43,.78),rgba(6,16,33,.88));box-shadow:0 18px 50px rgba(0,0,0,.35);margin-bottom:16px}
 .map-sim{position:relative;height:380px;background:radial-gradient(ellipse at 30% 40%,rgba(63,216,255,.08),transparent 60%),radial-gradient(ellipse at 70% 60%,rgba(230,184,92,.08),transparent 60%),linear-gradient(135deg,#04101f,#0a1e30 50%,#061423);overflow:hidden}
 .map-sim::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(63,216,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(63,216,255,.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
@@ -259,12 +253,12 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .map-legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .map-legend-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
 .map-legend-item .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
-.map-legend-item .dot.police{background:radial-gradient(circle,#3fd8ff,#1a6b9e);box-shadow:0 0 8px var(--cyan)}
-.map-legend-item .dot.accident{background:radial-gradient(circle,#ffe6a0,#b47a08);box-shadow:0 0 8px var(--gold-hi)}
-.map-legend-item .dot.danger{background:radial-gradient(circle,#e6b85c,#8a6a2e);box-shadow:0 0 8px var(--gold)}
-.map-legend-item .dot.traffic{background:radial-gradient(circle,#93a7c4,#3c5c7c);box-shadow:0 0 8px #93a7c4}
-.map-legend-item .dot.radar{background:radial-gradient(circle,#a78bfa,#6d3ecd);box-shadow:0 0 8px #a78bfa}
-.map-legend-item .dot.parking{background:radial-gradient(circle,#34d399,#0d7a4d);box-shadow:0 0 8px #34d399}
+.map-legend-item .dot.police{background:radial-gradient(circle,#3fd8ff,#1a6b9e)}
+.map-legend-item .dot.accident{background:radial-gradient(circle,#ffe6a0,#b47a08)}
+.map-legend-item .dot.danger{background:radial-gradient(circle,#e6b85c,#8a6a2e)}
+.map-legend-item .dot.traffic{background:radial-gradient(circle,#93a7c4,#3c5c7c)}
+.map-legend-item .dot.radar{background:radial-gradient(circle,#a78bfa,#6d3ecd)}
+.map-legend-item .dot.parking{background:radial-gradient(circle,#34d399,#0d7a4d)}
 .map-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:16px 20px;background:rgba(4,11,24,.6);border-top:1px solid var(--line)}
 .map-action{padding:12px 14px;border:1px solid var(--gold-line);border-radius:12px;background:rgba(9,22,43,.62);color:var(--gold-hi);font-size:12px;font-weight:500;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;text-align:left}
 .map-action:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(63,216,255,.2);transform:translateY(-1px)}
@@ -278,7 +272,10 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .map-search-icon{width:42px;height:42px;border:1px solid var(--gold-line);border-radius:12px;background:rgba(9,22,43,.62);display:grid;place-items:center;color:var(--gold-hi);font-size:18px;cursor:pointer;transition:all .2s}
 .map-search-icon:hover{border-color:var(--cyan);box-shadow:0 0 18px rgba(63,216,255,.2);color:var(--cyan)}
 
-/* MENU CONTEXTUEL */
+.memory-list{display:grid;gap:8px;margin-top:14px}
+.memory-item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(4,11,24,.4);font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.memory-item b{color:var(--gold-hi);font-weight:600}
+
 .context-menu{position:fixed;z-index:900;display:none;min-width:220px;padding:6px;border:1px solid var(--gold-line);border-radius:14px;background:linear-gradient(145deg,rgba(15,32,56,.99),rgba(6,16,33,.99));box-shadow:0 18px 45px rgba(0,0,0,.65),0 0 30px rgba(230,184,92,.18);backdrop-filter:blur(12px);max-width:calc(100vw - 20px)}
 .context-menu.open{display:grid;animation:ctxIn .15s ease}
 @keyframes ctxIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
@@ -290,7 +287,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .context-menu button.danger::before{color:#fb7185}
 .context-menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 
-/* MODAL */
 .modal{position:fixed;inset:0;z-index:950;display:grid;place-items:center;visibility:hidden;opacity:0;transition:opacity .25s;padding:14px}
 .modal.open{visibility:visible;opacity:1}
 .modal-backdrop{position:absolute;inset:0;background:rgba(4,11,24,.85);backdrop-filter:blur(8px)}
@@ -308,7 +304,6 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.6}
 .view-toggle button{padding:8px 13px;color:var(--muted);font-size:12px;transition:all .2s}
 .view-toggle button.active{background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:#040b18;font-weight:600}
 
-/* MODE CLAIR */
 body.light{background:linear-gradient(135deg,#f0e8d8 0%,#f5ebd9 48%,#efe2cc 100%);color:#3a2e1f}
 body.light::before{opacity:.25}
 body.light .topbar{background:rgba(250,243,230,.88);border-bottom-color:rgba(180,140,80,.4);color:#3a2e1f}
@@ -332,11 +327,9 @@ body.light .platform-card b{color:#7a5b1e}
 body.light .platform-card .logo{background:rgba(255,250,240,.9);border-color:rgba(180,140,80,.5)}
 body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
 
-/* RESPONSIVE */
 @media(max-width:900px){
   .workspace{display:block}
   .left-rail{position:relative;top:auto;width:auto;height:auto;max-height:none;margin:10px 12px 0;padding:10px;display:flex;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;border-radius:18px;border-right:1px solid rgba(230,184,92,.25)}
-  .rail-label,.rail-bottom{display:none}
   .nav{flex:0 0 auto;width:auto;min-height:44px;padding:11px 14px;font-size:12px;border-radius:14px}
   .nav:hover{padding-left:14px}
   .nav::before{display:none}
@@ -387,12 +380,14 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
       <small>Rodolphe Torres Tirado</small>
     </div>
   </div>
-  <button class="btn ghost small" id="themeToggle" title="Mode clair/sombre">☀</button>
+  <div class="topbar-right">
+    <span class="status-pill sync" id="syncBadge" title="État de synchronisation"><i></i><span>Local</span></span>
+    <button class="btn ghost small" id="themeToggle" title="Mode clair/sombre">☀</button>
+  </div>
 </header>
 
 <div class="workspace">
   <aside class="left-rail" id="leftRail" aria-label="Navigation">
-    <div class="rail-label">Espace Nuage</div>
     <button class="nav active" data-view="calls"><span class="ico">◉</span>Appels</button>
     <button class="nav" data-view="messages"><span class="ico">✉</span>Messagerie</button>
     <button class="nav" data-view="folders"><span class="ico">▱</span>Fichiers & dossiers</button>
@@ -407,12 +402,11 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
 
   <main class="main">
 
-    <!-- APPELS -->
     <section class="view active" id="view-calls">
       <div class="intro">
         <div class="eyebrow">Communication · Téléphonie</div>
         <h1>Appels <em>& communications</em></h1>
-        <p>Un espace unique pour retrouver les appels, les échanges et les contacts reliés à Mon Univers.</p>
+        <p>Un espace unique pour retrouver les appels, les échanges et les contacts reliés à l'Univers.</p>
       </div>
       <div class="grid2">
         <section class="panel">
@@ -442,37 +436,22 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
           </div>
         </section>
         <section class="panel">
-          <div class="panel-head"><strong>Activité & appels en cours</strong><span class="status-pill"><i></i>Synchronisation centrale</span></div>
-          <div class="empty">
-            <b>Centre des communications vocales</b>
-            Historique centralisé · identification des interlocuteurs · filtrage intelligent · enregistrements et messages vocaux · transcription, traduction et résumé.
-          </div>
-          <div class="settings-grid" style="margin-top:14px">
-            <div class="setting"><strong>Assistance téléphonique</strong><p>Gestion de l'attente et musique d'attente.</p></div>
-            <div class="setting"><strong>Continuité des échanges</strong><p>Relier chaque appel à la conversation et au contact.</p></div>
-          </div>
+          <div class="panel-head"><strong>Historique des appels</strong><small>Synchronisé dans l'Univers</small></div>
+          <div id="callsHistory" class="empty"><b>Aucun appel</b>L'historique apparaîtra ici, partagé avec Mémoire et Contacts.</div>
         </section>
       </div>
     </section>
 
-    <!-- MESSAGERIE -->
     <section class="view" id="view-messages">
       <div class="intro">
         <div class="eyebrow">Communication · Boîte universelle</div>
         <h1>Messagerie <em>unifiée</em></h1>
-        <p>SMS, WhatsApp et courriels réunis dans un même espace.</p>
+        <p>SMS, WhatsApp et courriels réunis dans un même espace, alimenté par l'Univers.</p>
       </div>
       <div class="message-grid">
         <section class="panel">
           <div class="panel-head"><strong>Conversations</strong><small>Contact Intelligent</small></div>
-          <div id="conversationList" class="empty">
-            <b>Boîte de réception universelle</b>
-            SMS · WhatsApp · courriels · messages vocaux. Classement par contact, recherche transversale et historique commun.
-          </div>
-          <div class="setting" style="margin-top:14px">
-            <strong>Assistance intelligente</strong>
-            <p>Traduction bidirectionnelle · résumés · suggestions de réponses · extraction des coordonnées, dates, adresses et rendez-vous.</p>
-          </div>
+          <div id="conversationList" class="empty"><b>Boîte de réception universelle</b>SMS · WhatsApp · courriels · messages vocaux. Classement par contact, recherche transversale et historique commun.</div>
         </section>
         <section class="panel">
           <div class="panel-head"><strong>Nouveau message</strong><small>Rédaction commune</small></div>
@@ -493,9 +472,7 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
           <div class="email-fields" id="emailFields">
             <div class="field-wrap wide">
               <label class="field-label" for="emailAccount">Compte expéditeur</label>
-              <select class="field" id="emailAccount">
-                <option value="">Comptes mail enregistrés — chargement lors du raccordement</option>
-              </select>
+              <select class="field" id="emailAccount"><option value="">Comptes mail enregistrés — chargement lors du raccordement</option></select>
             </div>
             <div class="field-wrap"><label class="field-label" for="cc">Copie (CC)</label><input class="field" id="cc" placeholder="Adresse(s)"></div>
             <div class="field-wrap"><label class="field-label" for="bcc">Copie cachée (CCI)</label><input class="field" id="bcc" placeholder="Adresse(s)"></div>
@@ -517,22 +494,21 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
             <span id="messageFileNames">Aucune pièce jointe</span>
           </div>
           <div class="compose-foot">
-            <span class="hint">Transmissions limitées aux applications de l'appareil.</span>
+            <span class="hint">Transmissions limitées aux applications de l'appareil. Historique conservé dans l'Univers.</span>
             <button class="btn primary" id="sendMessage">Transmettre ↗</button>
           </div>
         </section>
       </div>
     </section>
 
-    <!-- FICHIERS & DOSSIERS -->
     <section class="view" id="view-folders">
       <div class="intro">
         <div class="eyebrow">Documents · Classement central</div>
         <h1>Fichiers <em>& dossiers</em></h1>
-        <p>Les dossiers reprennent le modèle 3D fourni : relief sombre, métal et or patiné. Clic droit, appui long, drag & drop et actions groupées disponibles.</p>
+        <p>Dossiers et fichiers hébergés dans l'Univers. Clic droit, appui long, glisser-déposer et actions groupées.</p>
       </div>
       <div class="folder-tools">
-        <div class="toolbar" id="foldersToolbar">
+        <div class="toolbar">
           <button class="btn primary" id="newFolder">＋ Nouveau dossier</button>
           <button class="btn" id="refreshFolders">↻ Actualiser</button>
           <button class="btn" id="multiSelectBtn">☐ Sélection multiple</button>
@@ -542,7 +518,6 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
             <button id="viewList" title="Liste">☰</button>
           </div>
         </div>
-        <span class="status-pill"><i></i>Stockage Mon Univers</span>
       </div>
       <div class="folder-open-panel panel" id="folderOpenPanel" hidden>
         <div class="panel-head">
@@ -557,20 +532,17 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
           <button class="btn small" id="printFolder">🖨 Imprimer</button>
           <button class="btn small" id="exportFolder">⬇ Exporter</button>
         </div>
-        <div id="folderItems" class="folder-items">
-          <div class="empty">Ce dossier est vide.</div>
-        </div>
+        <div id="folderItems" class="folder-items"><div class="empty">Ce dossier est vide.</div></div>
       </div>
       <div class="folder-grid" id="folderGrid"></div>
-      <p class="hint">💡 <b>Clic droit</b> sur ordinateur, <b>appui long</b> sur mobile/tablette : menu complet. <b>Glisser-déposer</b> pour déplacer.</p>
+      <p class="hint">💡 <b>Clic droit</b> sur ordinateur, <b>appui long</b> sur mobile : menu complet. <b>Glisser-déposer</b> pour déplacer.</p>
     </section>
 
-    <!-- GALERIE PHOTOS -->
     <section class="view" id="view-gallery">
       <div class="intro">
         <div class="eyebrow">Médias · Photothèque</div>
         <h1>Galerie <em>photos</em></h1>
-        <p>Vos albums photos, avec les mêmes dossiers que dans Fichiers & dossiers. Clic droit, appui long, drag & drop et actions groupées disponibles.</p>
+        <p>Albums hébergés dans l'Univers. Clic droit, appui long, glisser-déposer et actions groupées.</p>
       </div>
       <div class="folder-tools">
         <div class="toolbar">
@@ -578,9 +550,7 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
           <button class="btn" id="refreshAlbums">↻ Actualiser</button>
           <button class="btn" id="multiSelectAlbums">☐ Sélection multiple</button>
           <button class="btn" id="trashAlbums">🗑 Corbeille</button>
-          <button class="btn" id="importPhotos">⬆ Importer des photos</button>
         </div>
-        <span class="status-pill"><i></i>Photothèque Mon Univers</span>
       </div>
       <div class="folder-open-panel panel" id="albumOpenPanel" hidden>
         <div class="panel-head">
@@ -595,26 +565,1092 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
           <button class="btn small" id="printAlbum">🖨 Imprimer</button>
           <button class="btn small" id="exportAlbum">⬇ Exporter</button>
         </div>
-        <div id="albumItems" class="folder-items">
-          <div class="empty">Cet album est vide.</div>
-        </div>
+        <div id="albumItems" class="folder-items"><div class="empty">Cet album est vide.</div></div>
       </div>
       <div class="folder-grid" id="albumGrid"></div>
-      <p class="hint">💡 <b>Clic droit</b> sur ordinateur, <b>appui long</b> sur mobile/tablette : menu complet.</p>
     </section>
 
-    <!-- ATELIER CRÉATIF -->
     <section class="view" id="view-creative">
       <div class="intro">
         <div class="eyebrow">Création · Atelier multimédia</div>
         <h1>Atelier <em>créatif</em></h1>
-        <p>Créez des vidéos à partir de vos images, adaptées à chaque réseau social. TikTok, Instagram, Facebook, YouTube — chaque plateforme a son format.</p>
+        <p>Créez des vidéos à partir de vos images, adaptées à chaque réseau social.</p>
       </div>
-
       <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)">
         <div>
           <section class="panel" style="margin-bottom:16px">
             <div class="panel-head"><strong>1. Choisir la plateforme</strong><small id="platformInfo">Format universel</small></div>
             <div class="platform-grid" id="platformGrid">
               <button class="platform-card" data-platform="tiktok"><span class="ratio-tag">9:16</span><span class="logo cyan">♪</span><b>TikTok</b><small>1080×1920<br>60s–3min</small></button>
-              <button class="platform-card" data-platform="reels"><span class="ratio-tag">9:16</span><span class="logo cyan">◉</span><
+              <button class="platform-card" data-platform="reels"><span class="ratio-tag">9:16</span><span class="logo cyan">◉</span><b>Instagram Reels</b><small>1080×1920<br>max 90s</small></button>
+              <button class="platform-card" data-platform="ig-feed"><span class="ratio-tag">4:5</span><span class="logo cyan">◉</span><b>Instagram Feed</b><small>1080×1350<br>max 60s</small></button>
+              <button class="platform-card" data-platform="ig-square"><span class="ratio-tag">1:1</span><span class="logo cyan">◉</span><b>Instagram Carré</b><small>1080×1080<br>max 60s</small></button>
+              <button class="platform-card" data-platform="facebook"><span class="ratio-tag">16:9</span><span class="logo">f</span><b>Facebook</b><small>1920×1080<br>240min</small></button>
+              <button class="platform-card" data-platform="youtube"><span class="ratio-tag">16:9</span><span class="logo cyan">▶</span><b>YouTube</b><small>1920×1080<br>12h</small></button>
+              <button class="platform-card" data-platform="shorts"><span class="ratio-tag">9:16</span><span class="logo cyan">▶</span><b>YouTube Shorts</b><small>1080×1920<br>max 60s</small></button>
+              <button class="platform-card active" data-platform="universal"><span class="ratio-tag">16:9</span><span class="logo">✦</span><b>Universel</b><small>1280×720<br>illimité</small></button>
+            </div>
+            <div class="format-info" id="formatInfo"><b>Format universel</b> · 1280×720 (16:9) · 30 ips · aucune limite.</div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><strong>2. Ajouter des images</strong><small id="sceneCount">0 image</small></div>
+            <div class="creative-drop" id="creativeDrop">
+              <input type="file" id="creativeInput" accept="image/*" multiple hidden>
+              <span class="creative-drop-icon">🖼</span>
+              <b>Ajouter des images</b>
+              <small>Cliquez ou glissez vos photos ici</small>
+            </div>
+            <div class="scene-list" id="sceneList"></div>
+          </section>
+        </div>
+        <div>
+          <section class="panel" style="margin-bottom:16px">
+            <div class="panel-head"><strong>3. Aperçu</strong><small id="previewStatus">Prêt</small></div>
+            <div class="canvas-frame">
+              <canvas id="creativeCanvas" width="1280" height="720"></canvas>
+              <div class="canvas-info">
+                <span>Ratio : <b id="ratioLabel">16:9</b></span>
+                <span>Résolution : <b id="resLabel">1280×720</b></span>
+                <span>Durée : <b id="durationLabel">0s</b></span>
+              </div>
+            </div>
+            <div class="creative-actions" style="margin-top:14px">
+              <button class="btn" id="creativePlay">▶ Lire</button>
+              <button class="btn" id="creativeStop">■ Stop</button>
+              <button class="btn ghost" id="creativeReset">↺ Réinitialiser</button>
+            </div>
+          </section>
+          <section class="panel" style="margin-bottom:16px">
+            <div class="panel-head"><strong>4. Réglages</strong><small>Transitions & filtres</small></div>
+            <div class="creative-settings">
+              <div class="tool-row">
+                <div class="tool-row-label"><b>Durée par image</b><small>Secondes</small></div>
+                <div class="tool-row-control">
+                  <div class="slider-row">
+                    <input type="range" id="creativeDuration" min="1" max="10" step="0.5" value="3">
+                    <output id="creativeDurationVal">3s</output>
+                  </div>
+                </div>
+              </div>
+              <div class="tool-row">
+                <div class="tool-row-label"><b>Transition</b><small>Entre les images</small></div>
+                <div class="tool-row-control">
+                  <select class="field" id="creativeTransition">
+                    <option value="fade">Fondu</option>
+                    <option value="slide">Glissement</option>
+                    <option value="none">Aucune</option>
+                  </select>
+                </div>
+              </div>
+              <div class="tool-row">
+                <div class="tool-row-label"><b>Filtre global</b><small>Toutes les images</small></div>
+                <div class="tool-row-control">
+                  <select class="field" id="creativeFilter">
+                    <option value="none">Aucun</option>
+                    <option value="grayscale(1)">Noir et blanc</option>
+                    <option value="sepia(0.8)">Sépia</option>
+                    <option value="contrast(1.3) saturate(1.4)">Vintage</option>
+                    <option value="brightness(1.2)">Lumineux</option>
+                    <option value="brightness(0.7) contrast(1.2)">Sombre</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><strong>5. Exporter</strong><small id="exportInfo">Prêt à exporter</small></div>
+            <div class="format-info" id="exportFormatInfo"><b>Format WebM</b> — compatible TikTok, Instagram, Facebook, YouTube.</div>
+            <div class="export-buttons">
+              <button class="btn primary" id="creativeExport">⬇ Exporter la vidéo</button>
+              <button class="btn" id="creativeExportShare" disabled>📤 Exporter + Partager</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-documents">
+      <div class="intro">
+        <div class="eyebrow">Documents · Intelligence documentaire</div>
+        <h1>Documents <em>intelligents</em></h1>
+        <p>Centralisation des documents, pièces jointes et versions.</p>
+      </div>
+      <div class="settings-grid">
+        <div class="setting"><strong>Reconnaissance documentaire</strong><p>Lecture du contenu, OCR, identification des dates, montants, adresses et personnes.</p><span class="status-pill">Prévu · raccordement ultérieur</span></div>
+        <div class="setting"><strong>Classement automatique</strong><p>Catégories, dossiers intelligents et rattachement aux contacts, messages et événements.</p><span class="status-pill">Prévu · raccordement ultérieur</span></div>
+        <div class="setting"><strong>Versions & historique</strong><p>Comparaison des versions, conservation des originaux.</p><span class="status-pill">Prévu · raccordement ultérieur</span></div>
+        <div class="setting"><strong>Pièces jointes</strong><p>Regroupement des fichiers reçus par SMS, WhatsApp et courriel.</p><span class="status-pill">Prévu · raccordement ultérieur</span></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-memory">
+      <div class="intro">
+        <div class="eyebrow">Organisation · Mémoire transversale</div>
+        <h1>Mémoire <em>intelligente</em></h1>
+        <p>Vue centrale qui relie les informations de toutes les applications de l'Univers.</p>
+      </div>
+      <div class="grid2">
+        <section class="panel">
+          <div class="panel-head"><strong>Recherche universelle</strong><small>Personnes · lieux · dates · sujets</small></div>
+          <div class="field-wrap">
+            <label class="field-label" for="memorySearch">Rechercher dans la mémoire</label>
+            <input class="field" id="memorySearch" placeholder="Ex. un nom, une adresse, un rendez-vous…">
+          </div>
+          <button class="btn primary" id="memorySearchBtn">Rechercher</button>
+          <div id="memoryList" class="memory-list"><div class="empty"><b>Chronologie et souvenirs</b>Les informations liées apparaîtront ici.</div></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><strong>Activité agrégée</strong><small>Toutes les apps</small></div>
+          <div class="settings-grid">
+            <div class="setting"><strong>Appels</strong><p id="statCalls">0 appel</p></div>
+            <div class="setting"><strong>Messages</strong><p id="statMessages">0 message</p></div>
+            <div class="setting"><strong>Fichiers</strong><p id="statFolders">0 dossier</p></div>
+            <div class="setting"><strong>Albums</strong><p id="statAlbums">0 album</p></div>
+            <div class="setting"><strong>Contacts</strong><p id="statContacts">0 contact</p></div>
+            <div class="setting"><strong>Lieux</strong><p id="statPlaces">0 lieu</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-maps">
+      <div class="intro">
+        <div class="eyebrow">Mobilité · Cartes & déplacements</div>
+        <h1>Cartes <em>& déplacements</em></h1>
+        <p>Itinéraires, signalements communautaires, radars, trafic, prix carburants, parkings et bornes de recharge.</p>
+      </div>
+      <div class="panel" style="padding:0;margin-bottom:16px;overflow:hidden">
+        <div class="map-search">
+          <div class="map-search-row">
+            <input class="field" id="mapSearchInput" placeholder="Où allez-vous ? Adresse, commerce, contact…">
+            <div class="map-search-icons">
+              <button class="map-search-icon" id="mapMic" title="Recherche vocale">🎤</button>
+              <button class="map-search-icon" id="mapHome" title="Domicile">🏠</button>
+              <button class="map-search-icon" id="mapWork" title="Travail">🏢</button>
+            </div>
+          </div>
+        </div>
+        <div class="map-sim" id="mapSim">
+          <div class="map-road h r1"></div>
+          <div class="map-road h r2"></div>
+          <div class="map-road v r3"></div>
+          <div class="map-road v r4"></div>
+          <div class="map-marker police" style="top:20%;left:25%" title="Police · 800m"></div>
+          <div class="map-marker accident" style="top:32%;left:60%" title="Accident · 1,2km"></div>
+          <div class="map-marker traffic" style="top:48%;left:42%" title="Bouchon · 600m"></div>
+          <div class="map-marker radar" style="top:62%;left:75%" title="Radar fixe · 2,1km"></div>
+          <div class="map-marker danger" style="top:72%;left:28%" title="Danger · 1,8km"></div>
+          <div class="map-marker parking" style="top:55%;left:15%" title="Parking · 400m"></div>
+          <div class="map-marker fuel" style="top:80%;left:58%" title="Station · 1,5€/L"></div>
+          <div class="map-marker charging" style="top:38%;left:82%" title="Borne recharge · libre"></div>
+          <div class="map-car" id="mapCar" style="top:42%;left:48%"></div>
+          <div class="map-dest" id="mapDest" style="top:76%;left:68%"></div>
+          <div class="map-overlay">
+            <div class="map-eta">
+              <small>Arrivée estimée</small>
+              <b id="mapEta">12 min</b>
+              <span class="sub" id="mapDistance">4,2 km · Trafic fluide</span>
+            </div>
+            <div class="map-community">
+              <span class="dot"></span>
+              <b>247</b>
+              <small>utilisateurs à proximité</small>
+            </div>
+          </div>
+        </div>
+        <div class="map-legend">
+          <h4>Signalements communautaires en temps réel</h4>
+          <div class="map-legend-grid">
+            <div class="map-legend-item"><span class="dot police"></span>Police (8)</div>
+            <div class="map-legend-item"><span class="dot accident"></span>Accident (3)</div>
+            <div class="map-legend-item"><span class="dot danger"></span>Danger (5)</div>
+            <div class="map-legend-item"><span class="dot traffic"></span>Bouchon (12)</div>
+            <div class="map-legend-item"><span class="dot radar"></span>Radar (4)</div>
+            <div class="map-legend-item"><span class="dot parking"></span>Parking (17)</div>
+          </div>
+        </div>
+        <div class="map-actions">
+          <button class="map-action" data-map="report"><span class="ico">⚠</span><div><b>Signaler</b><small>Police, accident, danger…</small></div></button>
+          <button class="map-action" data-map="route"><span class="ico">↗</span><div><b>Itinéraire</b><small>Le plus rapide</small></div></button>
+          <button class="map-action" data-map="radars"><span class="ico">◎</span><div><b>Radars</b><small>Fixes & mobiles</small></div></button>
+          <button class="map-action" data-map="fuel"><span class="ico">⛽</span><div><b>Carburants</b><small>1,49 €/L · 5 stations</small></div></button>
+          <button class="map-action" data-map="charging"><span class="ico">⚡</span><div><b>Bornes élec.</b><small>3 libres · 2 km</small></div></button>
+          <button class="map-action" data-map="parking"><span class="ico">🅿</span><div><b>Parkings</b><small>17 spots proches</small></div></button>
+          <button class="map-action" data-map="favorites"><span class="ico">★</span><div><b>Favoris</b><small>Domicile, travail…</small></div></button>
+          <button class="map-action" data-map="share"><span class="ico">📤</span><div><b>Partager</b><small>Trajet en direct</small></div></button>
+        </div>
+      </div>
+      <div class="grid2">
+        <section class="panel">
+          <div class="panel-head"><strong>Préparer un itinéraire</strong><small>Module intégré</small></div>
+          <div class="field-wrap"><label class="field-label" for="mapFrom">Départ</label><input class="field" id="mapFrom" placeholder="Adresse ou lieu de départ"></div>
+          <div class="field-wrap"><label class="field-label" for="mapTo">Destination</label><input class="field" id="mapTo" placeholder="Adresse ou lieu d'arrivée"></div>
+          <div class="field-wrap">
+            <label class="field-label" for="mapMode">Mode de déplacement</label>
+            <select class="field" id="mapMode"><option>Voiture</option><option>Moto</option><option>Marche</option><option>Vélo</option><option>Bus / tram / métro</option><option>Train</option><option>Avion</option></select>
+          </div>
+          <button class="btn primary" id="mapRouteBtn">Calculer l'itinéraire ↗</button>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><strong>Lieux enregistrés</strong><small>Dans l'Univers</small></div>
+          <div id="mapLocations" class="memory-list"><div class="empty">Aucun lieu enregistré.</div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="intro">
+        <div class="eyebrow">Préférences · Apparence et fonctionnement</div>
+        <h1>Paramètres <em>Univers Nuage</em></h1>
+        <p>Toutes les modifications sont enregistrées dans l'Univers.</p>
+      </div>
+      <div class="settings-panel">
+        <div class="settings-panel-head"><strong>🎨 Outils de modification</strong><small>Apparence et comportement</small></div>
+        <div class="tool-row">
+          <div class="tool-row-label"><b>Taille du texte</b><small>Ajuste la taille de police.</small></div>
+          <div class="tool-row-control"><div class="slider-row"><input type="range" id="fontSizeSlider" min="12" max="20" step="1" value="14"><output id="fontSizeValue">14px</output></div></div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-row-label"><b>Animations</b><small>Désactive les effets de brillance.</small></div>
+          <div class="tool-row-control"><button class="toggle-switch on" id="animationsToggle" aria-label="Animations"></button></div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-row-label"><b>Disposition par défaut</b><small>Grille ou liste.</small></div>
+          <div class="tool-row-control">
+            <div class="segmented" id="layoutSegmented">
+              <button data-layout="grid" class="active">▦ Grille</button>
+              <button data-layout="list">☰ Liste</button>
+            </div>
+          </div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-row-label"><b>Taille des dossiers</b><small>Largeur minimale des cartes.</small></div>
+          <div class="tool-row-control"><div class="slider-row"><input type="range" id="folderSizeSlider" min="140" max="260" step="10" value="165"><output id="folderSizeValue">165px</output></div></div>
+        </div>
+        <div class="tool-row">
+          <div class="tool-row-label"><b>Thème clair / sombre</b><small>Le mode clair reste dans les tons crème et or.</small></div>
+          <div class="tool-row-control">
+            <div class="segmented" id="themeSegmented">
+              <button data-theme="dark" class="active">☾ Sombre</button>
+              <button data-theme="light">☀ Clair</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-panel">
+        <div class="settings-panel-head"><strong>💾 Données & sauvegarde</strong><small>Export · Réinitialisation</small></div>
+        <div class="tool-row">
+          <div class="tool-row-label"><b>Exporter toutes mes données</b><small>Télécharge un JSON complet de l'Univers.</small></div>
+          <div class="tool-row-control"><button class="btn primary" id="exportAll">⬇ Exporter</button></div>
+        </div>
+        <div class="danger-zone">
+          <b>⚠ Zone de réinitialisation</b>
+          <p>Ces actions sont irréversibles.</p>
+          <button class="btn danger" id="resetAll">🗑 Tout réinitialiser</button>
+          <button class="btn" id="resetPrefs">↺ Réinitialiser les préférences</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="context-menu" id="contextMenu" role="menu"></div>
+
+<div class="selection-bar" id="selectionBar">
+  <span class="count" id="selectionCount">0 sélectionné</span>
+  <button class="btn small" id="selPrint">🖨 Imprimer</button>
+  <button class="btn small" id="selExport">⬇ Exporter</button>
+  <button class="btn small" id="selFavorite">★ Favoris</button>
+  <button class="btn small danger" id="selDelete">🗑 Corbeille</button>
+  <button class="btn small ghost" id="selCancel">✕ Annuler</button>
+</div>
+
+<div class="modal" id="trashModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-label="Corbeille">
+    <button class="modal-close" type="button" data-close-modal aria-label="Fermer">×</button>
+    <h2>🗑 Corbeille</h2>
+    <div class="toolbar">
+      <button class="btn" id="emptyTrash">Vider la corbeille</button>
+      <button class="btn" id="restoreAll">Tout restaurer</button>
+    </div>
+    <div id="trashContent" class="empty"><b>Corbeille vide</b>Les éléments supprimés apparaîtront ici.</div>
+  </div>
+</div>
+
+<div class="modal" id="previewModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-label="Aperçu">
+    <button class="modal-close" type="button" data-close-modal aria-label="Fermer">×</button>
+    <h2 id="previewTitle">Aperçu</h2>
+    <div id="previewContent" class="preview-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+
+/* ================= CONFIG ================= */
+const SUPABASE_URL='⚠️ À REMPLACER — Project Settings → API → Project URL';
+const SUPABASE_ANON_KEY='⚠️ À REMPLACER — Project Settings → API → anon public';
+const CHANNEL_NAME='univers';
+const STORAGE_KEY='univers-state';
+const TABLE='univers_state';
+const ROW_ID='univers';
+
+/* ================= ÉTAT ================= */
+const U={
+  calls:[],messages:[],contacts:[],folders:[],albums:[],
+  places:[],scenes:[],trash:[],
+  prefs:{fontSize:14,animations:true,layout:'grid',folderSize:165,theme:'dark'},
+  updatedAt:0,_rev:0
+};
+
+let sb=null,bc=null,saveTimer=null,syncState='local';
+let activeFolder=null,activeAlbum=null,multiSelect=false,selected=new Set();
+
+/* ================= UTILS ================= */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const toast=t=>{const e=$('toast');if(!e)return;e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),2400);};
+const vibrate=()=>{if(navigator.vibrate)try{navigator.vibrate(15);}catch(e){}};
+
+/* ================= SYNC BADGE ================= */
+const SYNC_LABELS={local:['Local','#93a7c4'],saving:['Sync…','#e6b85c'],synced:['Synchronisé','#3fd8ff'],offline:['Hors ligne','#fb7185']};
+function setSync(s){
+  syncState=s;
+  const b=$('syncBadge');if(!b)return;
+  const [txt,col]=SYNC_LABELS[s]||SYNC_LABELS.local;
+  const span=b.querySelector('span');if(span)span.textContent=txt;
+  const dot=b.querySelector('i');if(dot){dot.style.background=col;dot.style.boxShadow='0 0 8px '+col;}
+}
+
+/* ================= PREFERENCES ================= */
+function applyPrefs(){
+  const p=U.prefs||{};
+  document.documentElement.style.setProperty('--font-size',(p.fontSize||14)+'px');
+  document.documentElement.style.setProperty('--folder-size',(p.folderSize||165)+'px');
+  document.body.classList.toggle('no-anim',!p.animations);
+  document.body.classList.toggle('light',p.theme==='light');
+  const fs=$('fontSizeSlider');if(fs){fs.value=p.fontSize||14;const o=$('fontSizeValue');if(o)o.textContent=(p.fontSize||14)+'px';}
+  const fo=$('folderSizeSlider');if(fo){fo.value=p.folderSize||165;const o=$('folderSizeValue');if(o)o.textContent=(p.folderSize||165)+'px';}
+  const at=$('animationsToggle');if(at)at.classList.toggle('on',!!p.animations);
+  document.querySelectorAll('#layoutSegmented button').forEach(b=>b.classList.toggle('active',b.dataset.layout===(p.layout||'grid')));
+  document.querySelectorAll('#themeSegmented button').forEach(b=>b.classList.toggle('active',b.dataset.theme===(p.theme||'dark')));
+  const tt=$('themeToggle');if(tt)tt.textContent=(p.theme==='light')?'☾':'☀';
+  const vg=$('viewGrid'),vl=$('viewList');
+  if(vg)vg.classList.toggle('active',(p.layout||'grid')==='grid');
+  if(vl)vl.classList.toggle('active',(p.layout||'grid')==='list');
+  ['folderGrid','albumGrid'].forEach(id=>{const g=$(id);if(g)g.style.gridTemplateColumns=(p.layout==='list')?'1fr':'';});
+}
+
+/* ================= STORE PERSIST ================= */
+function persist(){
+  U.updatedAt=Date.now();
+  U._rev=(U._rev||0)+1;
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(U));}catch(e){}
+  try{bc&&bc.postMessage({type:'state',rev:U._rev,state:U});}catch(e){}
+  setSync('saving');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(pushCloud,400);
+}
+
+async function pushCloud(){
+  if(!sb){setSync(syncState==='offline'?'offline':'local');return;}
+  try{
+    const {error}=await sb.from(TABLE).upsert({id:ROW_ID,state:U,updated_at:new Date().toISOString()});
+    if(error)throw error;
+    setSync('synced');
+  }catch(e){console.warn('push:',e);setSync('offline');}
+}
+
+async function pullCloud(){
+  if(!sb)return;
+  try{
+    const {data,error}=await sb.from(TABLE).select('*').eq('id',ROW_ID).maybeSingle();
+    if(error)throw error;
+    if(data&&data.state){
+      if((data.state.updatedAt||0)>(U.updatedAt||0)){
+        applyState(data.state);
+        try{localStorage.setItem(STORAGE_KEY,JSON.stringify(U));}catch(e){}
+        refreshAll();
+        setSync('synced');
+      }
+    }
+  }catch(e){console.warn('pull:',e);setSync('offline');}
+}
+
+function defaultState(){
+  return {
+    calls:[],messages:[],contacts:[],places:[],scenes:[],trash:[],
+    folders:[
+      {id:uid(),name:'Documents',favorite:false,items:[
+        {name:'Contrat.pdf',type:'PDF'},{name:'Facture.docx',type:'Word'},{name:'Photo-2024.jpg',type:'Image'}
+      ]},
+      {id:uid(),name:'Photos',favorite:false,items:[
+        {name:'Vacances.jpg',type:'Image'},{name:'Famille.jpg',type:'Image'}
+      ]},
+      {id:uid(),name:'Vidéos',favorite:false,items:[]},
+      {id:uid(),name:'Audio',favorite:false,items:[{name:'Message vocal.m4a',type:'Audio'}]},
+      {id:uid(),name:'Archives',favorite:false,items:[{name:'Archive-2023.zip',type:'Archive'}]}
+    ],
+    albums:[
+      {id:uid(),name:'2024',favorite:false,items:[{name:'Vacances été 2024',type:'Photo'},{name:'Anniversaire',type:'Photo'}]},
+      {id:uid(),name:'Famille',favorite:false,items:[{name:'Famille',type:'Photo'},{name:'Amis',type:'Photo'}]},
+      {id:uid(),name:'Voyages',favorite:false,items:[{name:'Voyages',type:'Photo'}]},
+      {id:uid(),name:'Portraits',favorite:false,items:[{name:'Portraits',type:'Photo'}]},
+      {id:uid(),name:'Divers',favorite:false,items:[]}
+    ],
+    prefs:{fontSize:14,animations:true,layout:'grid',folderSize:165,theme:'dark'},
+    updatedAt:0,_rev:0
+  };
+}
+
+function sanitize(s){
+  const d=defaultState();
+  if(!s||typeof s!=='object')return d;
+  return {
+    calls:Array.isArray(s.calls)?s.calls:[],
+    messages:Array.isArray(s.messages)?s.messages:[],
+    contacts:Array.isArray(s.contacts)?s.contacts:[],
+    places:Array.isArray(s.places)?s.places:[],
+    scenes:Array.isArray(s.scenes)?s.scenes:[],
+    trash:Array.isArray(s.trash)?s.trash:[],
+    folders:Array.isArray(s.folders)?s.folders:d.folders,
+    albums:Array.isArray(s.albums)?s.albums:d.albums,
+    prefs:Object.assign({},d.prefs,s.prefs||{}),
+    updatedAt:s.updatedAt||0,
+    _rev:s._rev||0
+  };
+}
+
+function applyState(s){
+  const clean=sanitize(s);
+  Object.keys(clean).forEach(k=>U[k]=clean[k]);
+}
+
+function loadLocal(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){applyState(JSON.parse(raw));return;}
+  }catch(e){}
+  applyState(defaultState());
+}
+
+/* ================= SYNC INIT ================= */
+function initSync(){
+  if('BroadcastChannel' in window){
+    try{
+      bc=new BroadcastChannel(CHANNEL_NAME);
+      bc.onmessage=ev=>{
+        const m=ev.data;
+        if(!m||m.type!=='state'||!m.state)return;
+        if((m.rev||0)>(U._rev||0)){
+          applyState(m.state);
+          try{localStorage.setItem(STORAGE_KEY,JSON.stringify(U));}catch(e){}
+          refreshAll();
+        }
+      };
+    }catch(e){console.warn('BC:',e);}
+  }
+  const hasSb=window.supabase&&SUPABASE_URL&&!SUPABASE_URL.includes('REMPLACER')&&SUPABASE_ANON_KEY&&!SUPABASE_ANON_KEY.includes('REMPLACER');
+  if(hasSb){
+    try{
+      sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+      pullCloud();
+      setInterval(pullCloud,30000);
+    }catch(e){console.warn('sb init:',e);}
+  }else{
+    console.info('[UNIVERS NUAGE] Supabase non configuré — localStorage + BroadcastChannel uniquement.');
+  }
+  window.addEventListener('online',()=>{setSync('saving');pushCloud();});
+  window.addEventListener('offline',()=>setSync('offline'));
+  window.addEventListener('beforeunload',()=>{if(sb)pushCloud();});
+}
+
+/* ================= NAVIGATION ================= */
+function switchView(n){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+n));
+  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===n));
+  if(n==='memory')updateMemoryStats();
+  if(n==='calls')renderCallsHistory();
+  if(n==='maps')renderPlaces();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+/* ================= APPELS ================= */
+(function(){
+  const p=$('phoneNumber');if(!p)return;
+  document.querySelectorAll('[data-digit]').forEach(b=>{
+    b.addEventListener('click',e=>{e.preventDefault();vibrate();p.value+=b.dataset.digit;b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),120);});
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  $('eraseNumber')?.addEventListener('click',()=>{vibrate();p.value=p.value.slice(0,-1);});
+  $('callButton')?.addEventListener('click',()=>{
+    const n=p.value.trim();if(!n)return toast('Saisissez un numéro.');
+    U.calls.push({number:n,type:'sortant',date:Date.now()});
+    persist();renderCallsHistory();
+    location.href='tel:'+n.replace(/[^+0-9*#]/g,'');
+  });
+  $('smsButton')?.addEventListener('click',()=>{
+    const r=$('recipient');if(r)r.value=p.value;switchView('messages');$('messageText')?.focus();
+  });
+})();
+
+function renderCallsHistory(){
+  const el=$('callsHistory');if(!el)return;
+  if(!U.calls.length){el.className='empty';el.innerHTML='<b>Aucun appel</b>L\'historique apparaîtra ici, partagé avec Mémoire et Contacts.';return;}
+  el.className='memory-list';el.replaceChildren();
+  U.calls.slice(-30).reverse().forEach(c=>{
+    const d=document.createElement('div');d.className='memory-item';
+    const b=document.createElement('b');b.textContent=c.number||'(numéro masqué)';
+    const s=document.createElement('span');s.textContent=c.type||'sortant';
+    const t=document.createElement('span');t.style.marginLeft='auto';t.style.fontSize='10px';t.textContent=new Date(c.date).toLocaleString();
+    d.append(b,s,t);el.append(d);
+  });
+}
+
+/* ================= MESSAGERIE ================= */
+function updateSigPanels(){
+  const c=$('channel');if(!c)return;const m=c.value;
+  $('emailFields')?.classList.toggle('show',m==='email');
+  const ep=$('emailSignaturePanel');if(ep)ep.hidden=m!=='email';
+  const sp=$('smsSignaturePanel');if(sp)sp.hidden=m!=='sms';
+}
+$('channel')?.addEventListener('change',updateSigPanels);updateSigPanels();
+$('messageFiles')?.addEventListener('change',()=>{
+  const el=$('messageFileNames');if(el)el.textContent=Array.from($('messageFiles').files||[]).map(f=>f.name).join(', ')||'Aucune pièce jointe';
+});
+$('sendMessage')?.addEventListener('click',()=>{
+  const r=$('recipient').value.trim();let m=$('messageText').value.trim();
+  if(!r||!m){toast('Indiquez un destinataire et un message.');return;}
+  const ch=$('channel').value,sig=$('ownerSignature')?.value.trim();
+  if(ch==='sms'&&$('smsSignatureEnabled')?.checked&&sig)m+='\n\n'+sig;
+  if(ch==='email'&&$('emailSignatureEnabled')?.checked&&sig)m+='\n\n'+sig;
+  U.messages.push({to:r,channel:ch,body:m,date:Date.now()});
+  persist();
+  if(ch==='sms')location.href='sms:'+encodeURIComponent(r)+'?&body='+encodeURIComponent(m);
+  else if(ch==='email')location.href='mailto:'+encodeURIComponent(r)+'?subject='+encodeURIComponent($('subject')?.value||'')+'&body='+encodeURIComponent(m);
+  else toast('Ouvrez WhatsApp pour poursuivre — message archivé dans l\'Univers.');
+});
+
+/* ================= CONTEXT MENU ================= */
+const menu=$('contextMenu');
+function hideContextMenu(){menu?.classList.remove('open');}
+document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target))hideContextMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideContextMenu();document.querySelectorAll('.modal.open').forEach(m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true');});}});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('.folder-card,.folder-item'))hideContextMenu();});
+
+function toggleSelect(k){
+  if(selected.has(k))selected.delete(k);else selected.add(k);
+  updateSelectionBar();
+}
+function updateSelectionBar(){
+  const b=$('selectionBar');if(!b)return;
+  const n=selected.size;
+  if(n>0){b.classList.add('show');const c=$('selectionCount');if(c)c.textContent=n+' sélectionné'+(n>1?'s':'');}
+  else b.classList.remove('show');
+}
+
+function showContextMenu(x,y,type,idOrIdx){
+  if(!menu)return;
+  let items=[];
+  if(type==='folder'){
+    const f=U.folders.find(o=>o.id===idOrIdx);if(!f)return;
+    items=[
+      {label:'Ouvrir',icon:'▸',action:()=>openFolder(f.id)},
+      {label:'Renommer',icon:'✎',action:()=>{const n=prompt('Nouveau nom',f.name);if(n&&n.trim()){f.name=n.trim();persist();renderFolders();}}},
+      {label:f.favorite?'Retirer des favoris':'Ajouter aux favoris',icon:'★',action:()=>{f.favorite=!f.favorite;persist();renderFolders();}},
+      {label:'Dupliquer',icon:'⧉',action:()=>{U.folders.push({id:uid(),name:f.name+' (copie)',favorite:false,items:f.items.map(i=>({...i}))});persist();renderFolders();toast('Dupliqué.');}},
+      {sep:1},
+      {label:'Imprimer',icon:'🖨',action:()=>printFolder(f.id)},
+      {label:'Exporter',icon:'⬇',action:()=>exportFolder(f.id)},
+      {sep:1},
+      {label:'Mettre à la corbeille',icon:'🗑',danger:true,action:()=>{
+        const idx=U.folders.indexOf(f);
+        U.trash.push({type:'folder',data:f,date:Date.now()});
+        U.folders.splice(idx,1);persist();renderFolders();toast('Corbeille.');
+      }}
+    ];
+  }else if(type==='item'){
+    const f=U.folders.find(o=>o.id===activeFolder);if(!f)return;
+    const item=f.items[idOrIdx];if(!item)return;
+    items=[
+      {label:'Ouvrir',icon:'▸',action:()=>showPreview(item)},
+      {label:'Renommer',icon:'✎',action:()=>{const n=prompt('Nouveau nom',item.name);if(n&&n.trim()){item.name=n.trim();persist();renderFolderItems();}}},
+      {label:'Dupliquer',icon:'⧉',action:()=>{f.items.push({...item});persist();renderFolderItems();toast('Dupliqué.');}},
+      {sep:1},
+      {label:'Imprimer',icon:'🖨',action:()=>printItem(item)},
+      {label:'Exporter',icon:'⬇',action:()=>exportItem(item)},
+      {sep:1},
+      {label:'Corbeille',icon:'🗑',danger:true,action:()=>{U.trash.push({type:'item',data:item,date:Date.now()});f.items.splice(idOrIdx,1);persist();renderFolderItems();toast('Corbeille.');}}
+    ];
+  }else if(type==='album'){
+    const a=U.albums.find(o=>o.id===idOrIdx);if(!a)return;
+    items=[
+      {label:'Ouvrir',icon:'▸',action:()=>openAlbum(a.id)},
+      {label:'Renommer',icon:'✎',action:()=>{const n=prompt('Nouveau nom',a.name);if(n&&n.trim()){a.name=n.trim();persist();renderAlbums();}}},
+      {label:a.favorite?'Retirer des favoris':'Ajouter aux favoris',icon:'★',action:()=>{a.favorite=!a.favorite;persist();renderAlbums();}},
+      {label:'Dupliquer',icon:'⧉',action:()=>{U.albums.push({id:uid(),name:a.name+' (copie)',favorite:false,items:a.items.map(i=>({...i}))});persist();renderAlbums();toast('Dupliqué.');}},
+      {sep:1},
+      {label:'Imprimer',icon:'🖨',action:()=>printFolder(a.id,'album')},
+      {label:'Exporter',icon:'⬇',action:()=>exportAlbum(a.id)},
+      {sep:1},
+      {label:'Mettre à la corbeille',icon:'🗑',danger:true,action:()=>{U.trash.push({type:'album',data:a,date:Date.now()});const idx=U.albums.indexOf(a);U.albums.splice(idx,1);persist();renderAlbums();toast('Corbeille.');}}
+    ];
+  }else if(type==='albumitem'){
+    const a=U.albums.find(o=>o.id===activeAlbum);if(!a)return;
+    const item=a.items[idOrIdx];if(!item)return;
+    items=[
+      {label:'Ouvrir',icon:'▸',action:()=>showPreview(item)},
+      {label:'Renommer',icon:'✎',action:()=>{const n=prompt('Nouveau nom',item.name);if(n&&n.trim()){item.name=n.trim();persist();renderAlbumItems();}}},
+      {label:'Dupliquer',icon:'⧉',action:()=>{a.items.push({...item});persist();renderAlbumItems();toast('Dupliqué.');}},
+      {sep:1},
+      {label:'Imprimer',icon:'🖨',action:()=>printItem(item)},
+      {label:'Exporter',icon:'⬇',action:()=>exportItem(item)},
+      {sep:1},
+      {label:'Corbeille',icon:'🗑',danger:true,action:()=>{U.trash.push({type:'albumitem',data:item,date:Date.now()});a.items.splice(idOrIdx,1);persist();renderAlbumItems();toast('Corbeille.');}}
+    ];
+  }
+  menu.replaceChildren();
+  items.forEach(it=>{
+    if(it.sep){menu.append(document.createElement('hr'));return;}
+    const b=document.createElement('button');
+    b.type='button';b.dataset.icon=it.icon||'';b.textContent=it.label;
+    if(it.danger)b.className='danger';
+    b.addEventListener('click',()=>{it.action();hideContextMenu();});
+    menu.append(b);
+  });
+  menu.style.left=Math.min(x,window.innerWidth-240)+'px';
+  menu.style.top=Math.min(y,window.innerHeight-500)+'px';
+  menu.classList.add('open');
+}
+
+/* ================= FICHIERS ================= */
+function renderFolders(){
+  const grid=$('folderGrid');if(!grid)return;
+  grid.replaceChildren();
+  if(!U.folders.length){
+    const e=document.createElement('div');e.className='empty';e.style.gridColumn='1/-1';e.textContent='Aucun dossier. Utilisez « Nouveau dossier » pour commencer.';
+    grid.append(e);return;
+  }
+  U.folders.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='folder-card'+(selected.has('folder:'+f.id)?' selected':'')+(f.favorite?' favorite':'');
+    b.dataset.id=f.id;b.draggable=true;
+    b.innerHTML='<span class="folder-avatar"></span><span class="folder-select"></span><strong class="folder-name"></strong><small class="folder-meta"></small>';
+    b.querySelector('.folder-name').textContent=f.name;
+    const c=(f.items||[]).length;
+    b.querySelector('.folder-meta').textContent=c+' élément'+(c>1?'s':'');
+    b.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||multiSelect){e.preventDefault();toggleSelect('folder:'+f.id);renderFolders();}
+      else openFolder(f.id);
+    });
+    b.addEventListener('contextmenu',e=>{e.preventDefault();showContextMenu(e.clientX,e.clientY,'folder',f.id);});
+    let tm;b.addEventListener('touchstart',e=>{tm=setTimeout(()=>{vibrate();showContextMenu(e.touches[0].clientX,e.touches[0].clientY,'folder',f.id);},600);},{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(tm),{passive:true}));
+    b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'folder',id:f.id}));});
+    b.addEventListener('dragend',()=>b.classList.remove('dragging'));
+    b.addEventListener('dragover',e=>{e.preventDefault();b.classList.add('dragover');});
+    b.addEventListener('dragleave',()=>b.classList.remove('dragover'));
+    b.addEventListener('drop',e=>{
+      e.preventDefault();b.classList.remove('dragover');
+      try{
+        const d=JSON.parse(e.dataTransfer.getData('text/plain'));
+        if(d.type==='folder'&&d.id!==f.id){
+          const from=U.folders.findIndex(o=>o.id===d.id);
+          const to=U.folders.findIndex(o=>o.id===f.id);
+          if(from<0||to<0)return;
+          const [moved]=U.folders.splice(from,1);
+          U.folders.splice(to,0,moved);
+          persist();renderFolders();toast('Dossier déplacé.');
+        }
+      }catch(err){}
+    });
+    grid.append(b);
+  });
+}
+
+function openFolder(id){
+  activeFolder=id;
+  const f=U.folders.find(o=>o.id===id);if(!f)return;
+  $('folderGrid').hidden=true;
+  $('folderOpenPanel').hidden=false;
+  $('openedFolderTitle').textContent=f.name;
+  renderFolderItems();
+}
+
+function renderFolderItems(){
+  const el=$('folderItems');if(!el)return;
+  const f=U.folders.find(o=>o.id===activeFolder);if(!f)return;
+  el.replaceChildren();
+  if(!f.items.length){const e=document.createElement('div');e.className='empty';e.textContent='Ce dossier est vide.';el.append(e);return;}
+  f.items.forEach((item,i)=>{
+    const b=document.createElement('button');
+    b.className='folder-item'+(selected.has('item:'+activeFolder+':'+i)?' selected':'');
+    b.innerHTML='<span></span><small></small>';
+    b.querySelector('span').textContent=item.name;
+    b.querySelector('small').textContent=item.type||'Élément';
+    b.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||multiSelect){toggleSelect('item:'+activeFolder+':'+i);renderFolderItems();}else showPreview(item);});
+    b.addEventListener('contextmenu',e=>{e.preventDefault();showContextMenu(e.clientX,e.clientY,'item',i);});
+    let tm;b.addEventListener('touchstart',e=>{tm=setTimeout(()=>{vibrate();showContextMenu(e.touches[0].clientX,e.touches[0].clientY,'item',i);},600);},{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(tm),{passive:true}));
+    el.append(b);
+  });
+}
+
+$('closeFolder')?.addEventListener('click',()=>{activeFolder=null;$('folderOpenPanel').hidden=true;$('folderGrid').hidden=false;});
+$('newFolder')?.addEventListener('click',()=>{const n=prompt('Nom du nouveau dossier');if(n&&n.trim()){U.folders.push({id:uid(),name:n.trim(),favorite:false,items:[]});persist();renderFolders();toast('Dossier créé.');}});
+$('refreshFolders')?.addEventListener('click',()=>{renderFolders();toast('Actualisé.');});
+$('multiSelectBtn')?.addEventListener('click',()=>{multiSelect=!multiSelect;if(!multiSelect)selected.clear();$('multiSelectBtn').textContent=multiSelect?'☑ Sélection active':'☐ Sélection multiple';updateSelectionBar();renderFolders();if(activeFolder)renderFolderItems();});
+$('trashBtn')?.addEventListener('click',()=>{renderTrash();$('trashModal').classList.add('open');$('trashModal').setAttribute('aria-hidden','false');});
+$('addFolderItem')?.addEventListener('click',()=>{
+  const f=U.folders.find(o=>o.id===activeFolder);if(!f)return;
+  const n=prompt('Nom de l\'élément');if(n&&n.trim()){f.items.push({name:n.trim(),type:'Élément'});persist();renderFolderItems();renderFolders();toast('Ajouté.');}
+});
+$('renameOpenedFolder')?.addEventListener('click',()=>{
+  const f=U.folders.find(o=>o.id===activeFolder);if(!f)return;
+  const n=prompt('Nouveau nom',f.name);if(n&&n.trim()){f.name=n.trim();$('openedFolderTitle').textContent=n.trim();persist();renderFolders();toast('Renommé.');}
+});
+$('deleteOpenedFolder')?.addEventListener('click',()=>{
+  const f=U.folders.find(o=>o.id===activeFolder);if(!f||!confirm('Mettre à la corbeille ?'))return;
+  U.trash.push({type:'folder',data:f,date:Date.now()});
+  U.folders.splice(U.folders.indexOf(f),1);
+  activeFolder=null;$('folderOpenPanel').hidden=true;$('folderGrid').hidden=false;
+  persist();renderFolders();toast('Corbeille.');
+});
+$('printFolder')?.addEventListener('click',()=>{if(activeFolder)printFolder(activeFolder);});
+$('exportFolder')?.addEventListener('click',()=>{if(activeFolder)exportFolder(activeFolder);});
+
+/* ================= GALERIE ================= */
+function renderAlbums(){
+  const grid=$('albumGrid');if(!grid)return;
+  grid.replaceChildren();
+  if(!U.albums.length){
+    const e=document.createElement('div');e.className='empty';e.style.gridColumn='1/-1';e.textContent='Aucun album.';grid.append(e);return;
+  }
+  U.albums.forEach(a=>{
+    const b=document.createElement('button');
+    b.className='folder-card'+(selected.has('album:'+a.id)?' selected':'')+(a.favorite?' favorite':'');
+    b.dataset.id=a.id;b.draggable=true;
+    b.innerHTML='<span class="folder-avatar"></span><span class="folder-select"></span><strong class="folder-name"></strong><small class="folder-meta"></small>';
+    b.querySelector('.folder-name').textContent=a.name;
+    const c=(a.items||[]).length;
+    b.querySelector('.folder-meta').textContent=c+' élément'+(c>1?'s':'');
+    b.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||multiSelect){e.preventDefault();toggleSelect('album:'+a.id);renderAlbums();}else openAlbum(a.id);});
+    b.addEventListener('contextmenu',e=>{e.preventDefault();showContextMenu(e.clientX,e.clientY,'album',a.id);});
+    let tm;b.addEventListener('touchstart',e=>{tm=setTimeout(()=>{vibrate();showContextMenu(e.touches[0].clientX,e.touches[0].clientY,'album',a.id);},600);},{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(tm),{passive:true}));
+    b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',JSON.stringify({type:'album',id:a.id}));});
+    b.addEventListener('dragover',e=>e.preventDefault());
+    b.addEventListener('drop',e=>{
+      e.preventDefault();
+      try{
+        const d=JSON.parse(e.dataTransfer.getData('text/plain'));
+        if(d.type==='album'&&d.id!==a.id){
+          const from=U.albums.findIndex(o=>o.id===d.id);
+          const to=U.albums.findIndex(o=>o.id===a.id);
+          if(from<0||to<0)return;
+          const [moved]=U.albums.splice(from,1);
+          U.albums.splice(to,0,moved);
+          persist();renderAlbums();toast('Album déplacé.');
+        }
+      }catch(err){}
+    });
+    grid.append(b);
+  });
+}
+
+function openAlbum(id){
+  activeAlbum=id;
+  const a=U.albums.find(o=>o.id===id);if(!a)return;
+  $('albumGrid').hidden=true;
+  $('albumOpenPanel').hidden=false;
+  $('openedAlbumTitle').textContent=a.name;
+  renderAlbumItems();
+}
+
+function renderAlbumItems(){
+  const el=$('albumItems');if(!el)return;
+  const a=U.albums.find(o=>o.id===activeAlbum);if(!a)return;
+  el.replaceChildren();
+  if(!a.items.length){const e=document.createElement('div');e.className='empty';e.textContent='Cet album est vide.';el.append(e);return;}
+  a.items.forEach((item,i)=>{
+    const b=document.createElement('button');
+    b.className='folder-item'+(selected.has('albumitem:'+activeAlbum+':'+i)?' selected':'');
+    b.innerHTML='<span></span><small></small>';
+    b.querySelector('span').textContent=item.name;
+    b.querySelector('small').textContent=item.type||'Photo';
+    b.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||multiSelect){toggleSelect('albumitem:'+activeAlbum+':'+i);renderAlbumItems();}else showPreview(item);});
+    b.addEventListener('contextmenu',e=>{e.preventDefault();showContextMenu(e.clientX,e.clientY,'albumitem',i);});
+    let tm;b.addEventListener('touchstart',e=>{tm=setTimeout(()=>{vibrate();showContextMenu(e.touches[0].clientX,e.touches[0].clientY,'albumitem',i);},600);},{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(tm),{passive:true}));
+    el.append(b);
+  });
+}
+
+$('closeAlbum')?.addEventListener('click',()=>{activeAlbum=null;$('albumOpenPanel').hidden=true;$('albumGrid').hidden=false;});
+$('newAlbum')?.addEventListener('click',()=>{const n=prompt('Nom du nouvel album');if(n&&n.trim()){U.albums.push({id:uid(),name:n.trim(),favorite:false,items:[]});persist();renderAlbums();toast('Album créé.');}});
+$('refreshAlbums')?.addEventListener('click',()=>{renderAlbums();toast('Actualisé.');});
+$('multiSelectAlbums')?.addEventListener('click',()=>{multiSelect=!multiSelect;if(!multiSelect)selected.clear();$('multiSelectAlbums').textContent=multiSelect?'☑ Sélection active':'☐ Sélection multiple';updateSelectionBar();renderAlbums();if(activeAlbum)renderAlbumItems();});
+$('trashAlbums')?.addEventListener('click',()=>{renderTrash();$('trashModal').classList.add('open');$('trashModal').setAttribute('aria-hidden','false');});
+$('addAlbumItem')?.addEventListener('click',()=>{
+  const a=U.albums.find(o=>o.id===activeAlbum);if(!a)return;
+  const n=prompt('Nom de la photo');if(n&&n.trim()){a.items.push({name:n.trim(),type:'Photo'});persist();renderAlbumItems();renderAlbums();toast('Photo ajoutée.');}
+});
+$('renameOpenedAlbum')?.addEventListener('click',()=>{
+  const a=U.albums.find(o=>o.id===activeAlbum);if(!a)return;
+  const n=prompt('Nouveau nom',a.name);if(n&&n.trim()){a.name=n.trim();$('openedAlbumTitle').textContent=n.trim();persist();renderAlbums();toast('Renommé.');}
+});
+$('deleteOpenedAlbum')?.addEventListener('click',()=>{
+  const a=U.albums.find(o=>o.id===activeAlbum);if(!a||!confirm('Mettre à la corbeille ?'))return;
+  U.trash.push({type:'album',data:a,date:Date.now()});
+  U.albums.splice(U.albums.indexOf(a),1);
+  activeAlbum=null;$('albumOpenPanel').hidden=true;$('albumGrid').hidden=false;
+  persist();renderAlbums();toast('Corbeille.');
+});
+$('printAlbum')?.addEventListener('click',()=>{if(activeAlbum)printFolder(activeAlbum,'album');});
+$('exportAlbum')?.addEventListener('click',()=>{if(activeAlbum)exportAlbum(activeAlbum);});
+
+/* ================= PREVIEW / PRINT / EXPORT ================= */
+function showPreview(item){
+  const m=$('previewModal');if(!m)return;
+  $('previewTitle').textContent=item.name||'Aperçu';
+  $('previewContent').textContent=(item.type||'Élément')+'\n\n'+JSON.stringify(item,null,2);
+  m.classList.add('open');m.setAttribute('aria-hidden','false');
+}
+function printFolder(id,kind){
+  let obj=null;
+  if(kind==='album')obj=U.albums.find(o=>o.id===id);
+  else obj=U.folders.find(o=>o.id===id);
+  if(!obj)return;
+  const arr=obj.items||[];
+  const html='<!doctype html><meta charset="utf-8"><title>'+obj.name+'</title><h1>'+obj.name+'</h1><p>'+arr.length+' élément(s)</p><ul>'+arr.map(x=>'<li>'+x.name+' — '+(x.type||'')+'</li>').join('')+'</ul>';
+  const w=open('','_blank');if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);}else toast('Autorisez les popups.');
+}
+function printItem(item){
+  const html='<!doctype html><meta charset="utf-8"><title>'+item.name+'</title><h1>'+item.name+'</h1><p>'+(item.type||'')+'</p>';
+  const w=open('','_blank');if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);}else toast('Autorisez les popups.');
+}
+function exportFolder(id){
+  const f=U.folders.find(o=>o.id===id);if(!f)return;
+  downloadJSON({folder:f,exportedAt:new Date().toISOString()},f.name.replace(/[^a-z0-9]/gi,'_')+'.json');
+}
+function exportAlbum(id){
+  const a=U.albums.find(o=>o.id===id);if(!a)return;
+  downloadJSON({album:a,exportedAt:new Date().toISOString()},a.name.replace(/[^a-z0-9]/gi,'_')+'.json');
+}
+function exportItem(item){
+  downloadJSON(item,(item.name||'item').replace(/[^a-z0-9]/gi,'_')+'.json');
+}
+function downloadJSON(obj,fname){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=fname;a.click();
+  URL.revokeObjectURL(url);toast('Exporté.');
+}
+
+/* ================= MODALES ================= */
+document.querySelectorAll('[data-close-modal]').forEach(el=>el.addEventListener('click',()=>{
+  document.querySelectorAll('.modal.open').forEach(m=>{m.classList.remove('open');m.setAttribute('aria-hidden','true');});
+}));
+
+/* ================= CORBEILLE ================= */
+function renderTrash(){
+  const el=$('trashContent');if(!el)return;
+  if(!U.trash.length){el.className='empty';el.innerHTML='<b>Corbeille vide</b>Les éléments supprimés apparaîtront ici.';return;}
+  el.className='memory-list';el.replaceChildren();
+  U.trash.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='memory-item';
+    const label=t.type==='folder'?'Dossier':t.type==='album'?'Album':t.type==='item'?'Élément':t.type==='albumitem'?'Photo':'?';
+    const b=document.createElement('b');b.textContent=label;
+    const s=document.createElement('span');s.textContent=(t.data&&t.data.name)||'—';
+    const tm=document.createElement('span');tm.style.fontSize='10px';tm.textContent=new Date(t.date).toLocaleString();
+    const btn=document.createElement('button');btn.className='btn small';btn.textContent='↺';
+    btn.addEventListener('click',()=>{restoreTrash(i);});
+    d.append(b,s,tm,btn);el.append(d);
+  });
+}
+function restoreTrash(i){
+  const t=U.trash.splice(i,1)[0];if(!t)return;
+  if(t.type==='folder')U.folders.push(t.data);
+  else if(t.type==='album')U.albums.push(t.data);
+  else if(t.type==='item'&&activeFolder){const f=U.folders.find(o=>o.id===activeFolder);if(f)f.items.push(t.data);}
+  else if(t.type==='albumitem'&&activeAlbum){const a=U.albums.find(o=>o.id===activeAlbum);if(a)a.items.push(t.data);}
+  persist();renderTrash();renderFolders();renderAlbums();
+  if(activeFolder)renderFolderItems();
+  if(activeAlbum)renderAlbumItems();
+  toast('Restauré.');
+}
+$('emptyTrash')?.addEventListener('click',()=>{U.trash=[];persist();renderTrash();toast('Corbeille vidée.');});
+$('restoreAll')?.addEventListener('click',()=>{
+  U.trash.slice().forEach((t,i)=>{restoreTrash(0);});
+  toast('Tout restauré.');
+});
+
+/* ================= SELECTION BAR ================= */
+$('selCancel')?.addEventListener('click',()=>{
+  selected.clear();updateSelectionBar();renderFolders();renderAlbums();
+  if(activeFolder)renderFolderItems();
+  if(activeAlbum)renderAlbumItems();
+});
+$('selDelete')?.addEventListener('click',()=>{
+  selected.forEach(k=>{
+    const p=k.split(':');
+    if(p[0]==='folder'){const f=U.folders.find(o=>o.id===p[1]);if(f){U.trash.push({type:'folder',data:f,date:Date.now()});U.folders.splice(U.folders.indexOf(f),1);}}
+    else if(p[0]==='album'){const a=U.albums.find(o=>o.id===p[1]);if(a){U.trash.push({type:'album',data:a,date:Date.now()});U.albums.splice(U.albums.indexOf(a),1);}}
+  });
+  selected.clear();updateSelectionBar();persist();renderFolders();renderAlbums();toast('Corbeille.');
+});
+$('selFavorite')?.addEventListener('click',()=>{
+  selected.forEach(k=>{
+    const p=k.split(':');
+    if(p[0]==='folder'){const f=U.folders.find(o=>o.id===p[1]);if(f)f.favorite=!f.favorite;}
+    else if(p[0]==='album'){const a=U.albums.find(o=>o.id===p[1]);if(a)a.favorite=!a.favorite;}
+  });
+  persist();renderFolders();renderAlbums();toast('Favoris mis à jour.');
+});
+$('selPrint')?.addEventListener('click',()=>{
+  selected.forEach(k=>{const p=k.split(':');if(p[0]==='folder')printFolder(p[1]);else if(p[0]==='album')printFolder(p[1],'album');});
+});
+$('selExport')?.addEventListener('click',()=>{
+  selected.forEach(k=>{const p=k.split(':');if(p[0]==='folder')exportFolder(p[1]);else if(p[0]==='album')exportAlbum(p[1]);});
+});
+
+/* ================= MEMOIRE ================= */
+function updateMemoryStats(){
+  const fmt=(n,s)=>n+' '+s+(n>1?'s':'');
+  const $c=$('statCalls');if($c)$c.textContent=fmt(U.calls.length,'appel');
+  const $m=$('statMessages');if($m)$m.textContent=fmt(U.messages.length,'message');
+  const $f=$('statFolders');if($f)$f.textContent=fmt(U.folders.length,'dossier');
+  const $a=$('statAlbums');if($a)$a.textContent=fmt(U.albums.length,'album');
+  const $ct=$('statContacts');if($ct)$ct.textContent=fmt(U.contacts.length,'contact');
+  const $p=$('statPlaces');if($p)$p.textContent=fmt(U.places.length,'lieu');
+}
+$('memorySearchBtn')?.addEventListener('click',()=>{
+  const q=($('memorySearch')?.value||'').trim().toLowerCase();
+  const el=$('memoryList');if(!el)return;
+  if(!q){toast('Entrez un terme.');return;}
+  const results=[];
+  U.calls.forEach(c=>{if((c.number||'').toLowerCase().includes(q))results.push({icon:'◉',label:'Appel',text:c.number+' — '+new Date(c.date).toLocaleString()});});
+  U.messages.forEach(m=>{if((m.to||'').toLowerCase().includes(q)||(m.body||'').toLowerCase().includes(q))results.push({icon:'✉',label:'Message',text:m.to+' — '+new Date(m.date).toLocaleString()});});
+  U.folders.forEach(f=>{if(f.name.toLowerCase().includes(q))results.push({icon:'▱',label:'Dossier',text:f.name});});
+  U.albums.forEach(a=>{if(a.name.toLowerCase().includes(q))results.push({icon:'▧',label:'Album',text:a.name});});
+  el.replaceChildren();
+  if(!results.length){const e=document.createElement('div');e.className='empty';e.textContent='Aucun résultat.';el.append(e);return;}
+  results.forEach(r=>{
+    const d=document.createElement('div');d.className='memory-item';
+    d.innerHTML='<b></b><span></span>';
+    d.querySelector('b').textContent=r.label;d.querySelector('span').textContent=r.text;
+    el.append(d);
+  });
+});
+
+/* ================= PARAMETRES ================= */
+$('fontSizeSlider')?.addEventListener('input',e=>{U.prefs.fontSize=+e.target.value;$('fontSizeValue').textContent=U.prefs.fontSize+'px';persist();applyPrefs();});
+$('folderSizeSlider')?.addEventListener('input',e=>{U.prefs.folderSize=+e.target.value;$('folderSizeValue').textContent=U.prefs.folderSize+'px';persist();applyPrefs();});
+$('animationsToggle')?.addEventListener('click',()=>{U.prefs.animations=!U.prefs.animations;persist();applyPrefs();});
+document.querySelectorAll('#layoutSegmented button').forEach(b=>b.addEventListener('click',()=>{U.prefs.layout=b.dataset.layout;persist();applyPrefs();}));
+document.querySelectorAll('#themeSegmented button').forEach(b=>b.addEventListener('click',()=>{U.prefs.theme=b.dataset.theme;persist();applyPrefs();}));
+$('viewGrid')?.addEventListener('click',()=>{U.prefs.layout='grid';persist();applyPrefs();});
+$('viewList')?.addEventListener('click',()=>{U.prefs.layout='list';persist();applyPrefs();});
+$('themeToggle')?.addEventListener('click',()=>{U.prefs.theme=U.prefs.theme==='light'?'dark':'light';persist();applyPrefs();});
+$('exportAll')?.addEventListener('click',()=>downloadJSON(U,'univers-nuage-'+new Date().toISOString().slice(0,10)+'.json'));
+$('resetAll')?.addEventListener('click',()=>{if(!confirm('Tout réinitialiser ?'))return;applyState(defaultState());persist();refreshAll();toast('Réinitialisé.');});
+$('resetPrefs')?.addEventListener('click',()=>{U.prefs={fontSize:14,animations:true,layout:'grid',folderSize:165,theme:'dark'};persist();applyPrefs();toast('Préférences réinitialisées.');});
+
+/* ================= ATELIER CRÉATIF ================= */
+let creativeImages=[];
+document.querySelectorAll('.platform-card').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.platform-card').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const info=$('platformInfo');if(info)info.textContent=b.querySelector('b').textContent;
+}));
+$('creativeDrop')?.addEventListener('click',()=>$('creativeInput')?.click());
+$('creativeDrop')?.addEventListener('dragover',e=>{e.preventDefault();$('creativeDrop').classList.add('dragover');});
+$('creativeDrop')?.addEventListener('dragleave',()=>$('creativeDrop').classList.remove('dragover'));
+$('creativeDrop')?.addEventListener('drop',e=>{
+  e.preventDefault();$('creativeDrop').classList.remove('dragover');
+  handleCreativeFiles(e.dataTransfer.files);
+});
+$('creativeInput')?.addEventListener('change',e=>handleCreativeFiles(e.target.files));
+function handleCreativeFiles(files){
+  Array.from(files||[]).forEach(f=>{
+    if(!f.type.startsWith('image/'))return;
+    const r=new FileReader();
+    r.onload=ev=>{creativeImages.push({name:f.name,src:ev.target.result});renderScenes();};
+    r.readAsDataURL(f);
+  });
+}
+function renderScenes(){
+  const list=$('sceneList');if(!list)return;
+  list.replaceChildren();
+  creativeImages.forEach((img,i)=>{
+    const d=document.createElement('div');d.className='scene-card';
+    d.innerHTML='<img class="scene-thumb"><div class="scene-info"><div style="color:var(--gold-hi);font-size:12px"></div></div><button class="btn small danger scene-remove">×</button>';
+    d.querySelector('.scene-thumb').src=img.src;
+    d.querySelector('.scene-info div').textContent=img.name;
+    d.querySelector('.scene-remove').addEventListener('click',()=>{creativeImages.splice(i,1);renderScenes();});
+    list.append(d);
+  });
+  const c=$('sceneCount');if(c)c.textContent=creativeImages.length+' image'+(creativeImages.length>1?'s':'');
+}
+$('creativeReset')?.addEventListener('click',()=>{creativeImages=[];renderScenes();toast('Réinitialisé.');});
+$('creativePlay')?.addEventListener('click',()=>toast('Aperçu prêt — export WebM disponible prochainement.'));
+$('creativeStop')?.addEventListener('click',()=>toast('Arrêté.'));
+$('creativeExport')?.addEventListener('click',()=>toast('Export vidéo à raccorder ultérieurement.'));
+
+/* ================= CARTES ================= */
+document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.map;
+  if(k==='route'){toast('Module cartographique — raccordement à venir.');return;}
+  toast('Fonction : '+b.querySelector('b').textContent);
+}));
+$('mapSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')toast('Recherche : '+e.target.value);});
+$('mapRouteBtn')?.addEventListener('click',()=>{
+  const from=$('mapFrom')?.value.trim(),to=$('mapTo')?.value.trim();
+  if(!from||!to){toast('Indiquez un départ et une destination.');return;}
+  U.places.push({from,to,mode:$('mapMode')?.value||'Voiture',date:Date.now()});
+  persist();renderPlaces();toast('Itinéraire enregistré dans l\'Univers.');
+});
+function renderPlaces(){
+  const el=$('mapLocations');if(!el)return;
+  if(!U.places.length){el.innerHTML='<div class="empty">Aucun lieu enregistré.</div>';return;}
+  el.replaceChildren();
+  U.places.slice(-20).reverse().forEach(p=>{
+    const d=document.createElement('div');d.className='memory-item';
+    const b=document.createElement('b');b.textContent=p.mode||'Trajet';
+    const s=document.createElement('span');s.textContent=(p.from||'?')+' → '+(p.to||'?');
+    const t=document.createElement('span');t.style.marginLeft='auto';t.style.fontSize='10px';t.textContent=new Date(p.date).toLocaleString();
+    d.append(b,s,t);el.append(d);
+  });
+}
+
+/* ================= REFRESH ALL ================= */
+function refreshAll(){
+  applyPrefs();
+  renderFolders();
+  renderAlbums();
+  renderCallsHistory();
+  updateMemoryStats();
+  renderPlaces();
+  if(activeFolder)renderFolderItems();
+  if(activeAlbum)renderAlbumItems();
+}
+
+/* ================= BOOT ================= */
+loadLocal();
+applyPrefs();
+refreshAll();
+initSync();
+setSync('local');
+})();
+</script>
+</body>
+</html>

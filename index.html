@@ -368,6 +368,231 @@ body.light .map-sim{background:linear-gradient(135deg,#f0e8d8,#f5ebd9)}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
+<style id="nuage-transparent-glass">
+/* ═══════════════════════════════════════════════════════════
+   TRANSPARENCE TOTALE — Glassmorphism futuriste
+   Inspiré du logo R (cadre doré, étoile, or, élégance)
+   ═══════════════════════════════════════════════════════════ */
+
+/* PANNEAUX : verre dépoli profond */
+.panel {
+  background: linear-gradient(145deg,
+    rgba(9, 22, 43, 0.32),
+    rgba(6, 16, 33, 0.42)) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(230, 184, 92, 0.42) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 230, 160, 0.1),
+    0 0 24px rgba(230, 184, 92, 0.16),
+    0 0 48px rgba(63, 216, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 44px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* DOSSIERS : le cœur du style futuriste transparent */
+.folder-card {
+  background: linear-gradient(150deg,
+    rgba(15, 32, 56, 0.20),
+    rgba(4, 11, 24, 0.30)) !important;
+  backdrop-filter: blur(30px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+  border: 1px solid rgba(230, 184, 92, 0.55) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 230, 160, 0.18),
+    0 0 20px rgba(230, 184, 92, 0.30),
+    0 0 42px rgba(63, 216, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 20px rgba(255, 230, 160, 0.05),
+    0 10px 36px rgba(0, 0, 0, 0.40) !important;
+}
+
+/* Image égyptienne du dossier : on la garde mais plus discrète */
+.folder-card::before {
+  opacity: 0.68 !important;
+  mix-blend-mode: screen !important;
+}
+
+/* Assombrissement du bas réduit → plus de transparence */
+.folder-card::after {
+  background: linear-gradient(180deg,
+    rgba(5, 13, 24, 0) 0%,
+    rgba(5, 13, 24, 0.08) 45%,
+    rgba(3, 9, 18, 0.72) 100%) !important;
+}
+
+/* Survol : encore plus lumineux */
+.folder-card:hover {
+  background: linear-gradient(150deg,
+    rgba(15, 32, 56, 0.32),
+    rgba(4, 11, 24, 0.42)) !important;
+  border-color: rgba(255, 230, 160, 0.85) !important;
+  backdrop-filter: blur(36px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 230, 160, 0.30),
+    0 0 28px rgba(230, 184, 92, 0.55),
+    0 0 56px rgba(63, 216, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    inset 0 0 24px rgba(255, 230, 160, 0.08),
+    0 14px 44px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* TOPBAR */
+.topbar {
+  background: rgba(4, 11, 24, 0.30) !important;
+  backdrop-filter: blur(30px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+}
+
+/* LEFT RAIL */
+.left-rail {
+  background: rgba(4, 11, 24, 0.25) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border-right: 1px solid rgba(230, 184, 92, 0.30) !important;
+}
+
+/* NAV actif */
+.nav.active {
+  background: linear-gradient(90deg,
+    rgba(230, 184, 92, 0.15),
+    rgba(63, 216, 255, 0.05)) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* CHAMPS */
+.field {
+  background: rgba(4, 11, 24, 0.30) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-color: rgba(230, 184, 92, 0.30) !important;
+}
+.field:focus {
+  background: rgba(4, 11, 24, 0.40) !important;
+}
+
+/* SETTINGS PANELS */
+.settings-panel {
+  background: linear-gradient(145deg,
+    rgba(9, 22, 43, 0.30),
+    rgba(6, 16, 33, 0.40)) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  border-color: rgba(230, 184, 92, 0.42) !important;
+}
+
+/* SETTINGS ITEMS */
+.setting {
+  background: rgba(4, 11, 24, 0.18) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* ÉLÉMENTS dans un dossier ouvert */
+.folder-item {
+  background: rgba(4, 11, 24, 0.20) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-color: rgba(230, 184, 92, 0.42) !important;
+}
+
+/* PLATFORM CARDS */
+.platform-card {
+  background: linear-gradient(145deg,
+    rgba(15, 32, 56, 0.26),
+    rgba(4, 11, 24, 0.36)) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+}
+
+/* MEMORY ITEMS */
+.memory-item {
+  background: rgba(4, 11, 24, 0.20) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+/* MODALE */
+.modal-card {
+  background: linear-gradient(145deg,
+    rgba(15, 32, 56, 0.55),
+    rgba(6, 16, 33, 0.65)) !important;
+  backdrop-filter: blur(40px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(200%) !important;
+}
+
+/* MENU CONTEXTUEL */
+.context-menu {
+  background: linear-gradient(145deg,
+    rgba(15, 32, 56, 0.92),
+    rgba(6, 16, 33, 0.92)) !important;
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+}
+
+/* BOUTONS */
+.btn {
+  background: rgba(9, 22, 43, 0.42) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+/* TOUCHES DU CLAVIER */
+.dial-key {
+  background: linear-gradient(145deg,
+    rgba(15, 32, 56, 0.55),
+    rgba(6, 16, 33, 0.65)) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* TOAST */
+.toast {
+  backdrop-filter: blur(28px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
+}
+
+/* EMPTY STATES */
+.empty {
+  background: rgba(4, 11, 24, 0.18) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* MESSAGE GRID / ATTACH */
+.attach label {
+  background: rgba(63, 216, 255, 0.08) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* CANVAS FRAME (atelier créatif) */
+.canvas-frame {
+  backdrop-filter: blur(12px) !important;
+}
+
+/* MAP OVERLAY */
+.map-eta, .map-community {
+  backdrop-filter: blur(20px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(200%) !important;
+}
+
+/* MODE CLAIR : on garde la transparence mais avec tons crème */
+body.light .panel,
+body.light .folder-card,
+body.light .settings-panel {
+  background: linear-gradient(145deg,
+    rgba(255, 250, 240, 0.45),
+    rgba(245, 235, 220, 0.35)) !important;
+}
+body.light .left-rail {
+  background: rgba(250, 243, 230, 0.35) !important;
+}
+body.light .topbar {
+  background: rgba(250, 243, 230, 0.42) !important;
+}
+</style>
 </head>
 <body>
 <div class="app">

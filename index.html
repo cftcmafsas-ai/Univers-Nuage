@@ -1645,11 +1645,13 @@ function refreshAll(){
 }
 
 /* ================= BOOT ================= */
+/* ================= INIT ================= */
 loadLocal();
+initSync();
 applyPrefs();
 refreshAll();
-initSync();
-setSync('local');
+setTimeout(()=>toast('Univers Nuage prêt.'),600);
+
 })();
 </script>
 </body>
